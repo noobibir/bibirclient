@@ -1,0 +1,326 @@
+package net.bibirclient.module.impl.combat;
+
+import me.zero.alpine.event.EventPhase;
+import me.zero.alpine.listener.Listener;
+import me.zero.alpine.listener.Subscribe;
+import net.bibirclient.BibirClient;
+import net.bibirclient.event.impl.Event3D;
+import net.bibirclient.event.impl.EventTick;
+import net.bibirclient.event.impl.PostClientInit;
+import net.bibirclient.event.impl.PostRotTick;
+import net.bibirclient.module.Category;
+import net.bibirclient.module.Module;
+import net.bibirclient.module.ModuleInfo;
+import net.bibirclient.module.impl.misc.AntiBot;
+import net.bibirclient.module.impl.misc.Teams;
+import net.bibirclient.moduleSettings.settings.impl.basic.*;
+import net.bibirclient.moduleSettings.settings.impl.complex.AimPointSetting;
+import net.bibirclient.moduleSettings.settings.impl.complex.ClickerSetting;
+import net.bibirclient.moduleSettings.settings.impl.complex.ESPSetting;
+import net.bibirclient.moduleSettings.settings.impl.complex.RotationSetting;
+import net.bibirclient.ui.animations.AnimationManager;
+import net.bibirclient.util.BivirManager;
+import net.bibirclient.util.MathUtil;
+import net.bibirclient.util.clickerUtil.Clicker;
+import net.bibirclient.util.clickerUtil.ClickerManager;
+import net.bibirclient.util.rotUtil.RotationManager;
+import net.bibirclient.util.rotUtil.rotTypes.RotationBase;
+import net.minecraft.block.Block;
+import net.minecraft.entity.DataWatcher;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.monster.EntityMob;
+import net.minecraft.entity.passive.EntityAnimal;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.play.client.C02PacketUseEntity;
+import net.minecraft.util.*;
+import oshi.util.tuples.Pair;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+@ModuleInfo(
+        name = "KillAura",
+        description = "attacks entities",
+        category = Category.Combat
+)
+public class KillAura extends Module {
+    private Clicker clicker;
+    private RotationBase rotation;
+    private Entity target = null;
+
+    public KillAura() {
+        settings.addSetting("clicking", new ClickerSetting("clicking"));
+        settings.addSetting("attackRange", new FloatSetting("attack range", 3, 0, 6));
+        settings.addSetting("scanRange", new FloatRangeSetting("scan range", 5, 6, 0, 10));
+        settings.addSetting("keepSprint", new BooleanSetting("keep sprint", false));
+        settings.addSetting("targets", new MultiChoiceSetting("targets",
+                new String[] {"players", "mobs", "animals"}, new boolean[] {true, false, false}));
+        settings.addSetting("targetPriority", new ChoiceSetting("priority mode",
+                new String[] {"distance", "direction", "health"}, "distance"));
+        settings.addSetting("rotations", new RotationSetting("rotations"));
+        settings.addSetting("aimPoint", new AimPointSetting("aim point"));
+        settings.addSetting("raycast", new BooleanSetting("ray cast", true));
+        settings.addSetting("thruWalls", new BooleanSetting("raycast through walls", false));
+        settings.addSetting("fakeBlock", new BooleanSetting("fake blocking", true));
+        settings.addSetting("esp", new ESPSetting("esp"));
+    }
+
+    public Entity getTarget() {
+        return target;
+    }
+
+    @Override
+    public void onEnable() {
+        super.onEnable();
+    }
+
+    @Override
+    public void onDisable() {
+        super.onDisable();
+        removeRot();
+        removeClicker();
+        target = null;
+        BibirClient.INSTANCE.getAnimManager().fakeBlock = false;
+    }
+
+    private Entity distancePriority(Entity a, Entity b) {
+        if (a.getDistanceToEntity(mc.thePlayer) < b.getDistanceToEntity(mc.thePlayer)) {
+            return a;
+        } else {
+            return b;
+        }
+    }
+
+    private Entity healthPriority(Entity a, Entity b) {
+        float health1 = a.getDataWatcher().getWatchableObjectFloat(6);
+        float health2 = b.getDataWatcher().getWatchableObjectFloat(6);
+        if (health1 < health2) {
+            return a;
+        } else {
+            return b;
+        }
+    }
+
+    private Entity directionPriority(Entity a, Entity b) {
+        float yaw = mc.thePlayer.rotationYaw;
+        float yaw1 = MathUtil.vec2angles(mc.thePlayer.getPositionVector().subtract(a.getPositionVector())).getA();
+        float yaw2 = MathUtil.vec2angles(mc.thePlayer.getPositionVector().subtract(b.getPositionVector())).getA();
+        float diff1 = Math.abs(MathHelper.wrapAngleTo180_float(yaw - yaw1));
+        float diff2 = Math.abs(MathHelper.wrapAngleTo180_float(yaw - yaw2));
+
+        if (diff1 < diff2) {
+            return a;
+        } else {
+            return b;
+        }
+    }
+
+    //remove the rotation from rotation manager
+    private void removeRot() {
+        if (rotation != null) {
+            BibirClient.INSTANCE.getRotationManager().removeRot(rotation.id);
+            rotation = null;
+        }
+    }
+
+    private void removeClicker() {
+        if (clicker != null) {
+            BibirClient.INSTANCE.getClickerManager().removeClicker(clicker.id);
+            clicker = null;
+        }
+    }
+
+    private boolean raytrace(Vec3 vecFrom, Vec3 rayVec, boolean thruBlocks, float vecLength) {
+        Vec3 vecTo = vecFrom.add(rayVec.mult(vecLength));
+        List<MovingObjectPosition> hits = new ArrayList<>();
+        List<Entity> entities = mc.theWorld.getEntitiesInAABBexcluding(mc.thePlayer, AxisAlignedBB.fromBounds(
+                vecFrom.xCoord, vecFrom.yCoord, vecFrom.zCoord,
+                vecTo.xCoord, vecTo.yCoord, vecTo.zCoord
+        ), (e) -> true);
+        for (Entity e : entities) {
+            MovingObjectPosition hit = e.getEntityBoundingBox().calculateIntercept(vecFrom, vecTo);
+            if (hit == null || hit.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) {
+                continue;
+            }
+            hit.typeOfHit = MovingObjectPosition.MovingObjectType.ENTITY;
+            hit.entityHit = e;
+            hits.add(hit);
+        }
+        if (!thruBlocks) {
+            MovingObjectPosition hit = mc.theWorld.rayTraceBlocks(vecFrom, vecTo, false, false, false);
+            if (hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
+                hits.add(hit);
+            }
+        }
+        MovingObjectPosition closestHit = null;
+        float minDistance = Float.MAX_VALUE;
+        for (MovingObjectPosition h : hits) {
+            float dist = (float) vecFrom.distanceTo(h.hitVec);
+            if (dist < minDistance) {
+                closestHit = h;
+                minDistance = dist;
+            }
+        }
+        if (closestHit == null) {
+            return false;
+        }
+        if (closestHit.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY) {
+            return false;
+        }
+        if (closestHit.entityHit != target) {
+            return false;
+        }
+        return true;
+    }
+
+    @Subscribe
+    public void onRotTick (PostRotTick e) {
+        if (target == null) {
+            return;
+        }
+
+        boolean doRaycast = ((BooleanSetting) settings.get().get("raycast")).getValue();
+        boolean thruWalls = ((BooleanSetting) settings.get().get("thruWalls")).getValue();
+        float attackRange = ((FloatSetting) settings.get().get("attackRange")).getValue();
+        boolean keepSprint = ((BooleanSetting) settings.get().get("keepSprint")).getValue();
+
+        float yaw = e.getRotTicked().getCurrentYaw();
+        float pitch = e.getRotTicked().getCurrentPitch();
+        Vec3 lookVec = MathUtil.angles2vec(yaw, pitch);
+
+        if (!doRaycast || raytrace(mc.thePlayer.getPositionEyes(1), lookVec, thruWalls, attackRange)) {
+            mc.thePlayer.swingItem();
+            mc.playerController.attackEntity(mc.thePlayer, target);
+            if (keepSprint) {
+                mc.thePlayer.setSprinting(true);
+            }
+        }
+    }
+
+    @Subscribe
+    public void onUpdate (EventTick e) {
+        if (e.getPhase() != EventPhase.PRE || e.isCancelled()) return;
+
+        float scanRange = ((FloatRangeSetting) settings.get().get("scanRange")).getRandomBetween();
+        float scanRangeMax = ((FloatRangeSetting) settings.get().get("scanRange")).getMaxValue();
+        ClickerSetting clicking = ((ClickerSetting) settings.get().get("clicking"));
+        RotationSetting rotationSetting = (RotationSetting) settings.get().get("rotations");
+        AimPointSetting aimPointSetting = (AimPointSetting) settings.get().get("aimPoint");
+        boolean fakeBlock = ((BooleanSetting) settings.get().get("fakeBlock")).getValue();
+
+        if (target != null && (target.isDead)) {
+            target = null;
+            removeRot();
+            removeClicker();
+        }
+
+        List<Entity> entities = new ArrayList<>();
+        boolean[] selectedTargetTypes = get("targets", MultiChoiceSetting.class).getValue();
+        for (Entity ent : mc.theWorld.loadedEntityList) {
+            if (ent == mc.thePlayer) {
+                continue;
+            }
+            if (mc.thePlayer.getDistanceToEntity(ent) > scanRange) {
+                continue;
+            }
+            if (ent instanceof EntityPlayer && selectedTargetTypes[0]) {
+                entities.add(ent);
+            }
+            else if (ent instanceof EntityMob && selectedTargetTypes[1]) {
+                entities.add(ent);
+            }
+            else if (ent instanceof EntityAnimal && selectedTargetTypes[2]) {
+                entities.add(ent);
+            }
+        }
+
+        AntiBot antiBot = (AntiBot) BibirClient.INSTANCE.getModuleManager().getModule(AntiBot.class);
+        Teams teams = (Teams) BibirClient.INSTANCE.getModuleManager().getModule(Teams.class);
+        //search for target
+        for (Entity entity : entities) {
+            boolean isBot = antiBot.isBot(entity);
+            boolean isTeam = teams.isTeam(entity);
+            boolean isBivir = (entity instanceof EntityPlayer) && BivirManager.isBivir(((EntityPlayer) entity).getGameProfile().getName());
+
+            if (isBot || isTeam || isBivir) {
+                continue;
+            }
+
+            if (target == null) {
+                target = entity;
+            } else {
+                String priorityMode = get("targetPriority", ChoiceSetting.class).getValue();
+                switch (priorityMode) {
+                    case "distance":
+                        target = distancePriority(target, entity);
+                        break;
+                    case "health":
+                        target = healthPriority(target, entity);
+                        break;
+                    case "direction":
+                        target = directionPriority(target, entity);
+                        break;
+                }
+            }
+        }
+
+        Backtrack backtrack = (Backtrack) BibirClient.INSTANCE.getModuleManager().getModule(Backtrack.class);
+        AnimationManager animManager = BibirClient.INSTANCE.getAnimManager();
+        RotationManager rotManager = BibirClient.INSTANCE.getRotationManager();
+        ClickerManager clickerManager = BibirClient.INSTANCE.getClickerManager();
+        //rotate to target
+        if (target != null) {
+            if (backtrack.isToggled()) {
+                backtrack.setTarget(target);
+            }
+            float targetDistance = mc.thePlayer.getDistanceToEntity(target);
+
+            // remove target
+            if (targetDistance > scanRangeMax) {
+                target = null;
+                removeRot();
+                removeClicker();
+            }
+            // rotate
+            else {
+                if (fakeBlock) {
+                    animManager.fakeBlock = true;
+                }
+
+                Pair<Float, Float> aimPoint = aimPointSetting.getAimPointForEntity(target);
+                float yaw = aimPoint.getA();
+                float pitch = aimPoint.getB();
+
+                if (rotation == null) {
+                    //set rotation
+                    rotation = rotationSetting.getRotation(yaw, pitch);
+                    clicker = new Clicker(clicking);
+                    rotManager.addRot(rotation);
+                    clickerManager.addClicker(clicker);
+                } else if (rotManager.getCurrentRot() != null) {
+                    //change rotation
+                    rotation.setTargetYaw(yaw);
+                    rotation.setTargetPitch(pitch);
+                }
+            }
+        } else {
+            animManager.fakeBlock = false;
+        }
+    }
+
+    @Subscribe
+    public void on3D (Event3D e) {
+        if (e.getPhase() != EventPhase.POST) return;
+        if (target == null) {
+            return;
+        }
+
+        float partialTicks = e.getPartialTicks();
+        ESPSetting esp = (ESPSetting) settings.get().get("esp");
+        esp.renderESP(MathUtil.lerp(partialTicks,
+                new Vec3(target.prevPosX, target.prevPosY, target.prevPosZ),
+                new Vec3(target.posX, target.posY, target.posZ)), partialTicks);
+    }
+}

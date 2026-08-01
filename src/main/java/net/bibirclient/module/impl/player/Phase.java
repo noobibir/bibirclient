@@ -51,7 +51,6 @@ public class Phase extends Module {
             vertTicks++;
             BibirVariables.phasingVert = true;
         }
-        ChatUtil.addChatMessage(String.format("%d %d", vertTicks, vertTicksDelay), true);
         if (vertTicksDelay > 0)
             vertTicksDelay--;
     }

@@ -11,15 +11,26 @@ import net.bibirclient.util.ChatUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.play.client.C03PacketPlayer;
 import net.minecraft.network.play.client.C07PacketPlayerDigging;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.world.WorldSettings;
+
+import java.util.List;
 
 @ModuleInfo(name="Phase", category= Category.Player, description="")
 public class Phase extends Module {
     boolean isPhasing = false;
+    boolean insideABlock = false;
     double startY = -200.f;
     int vertTicks = 0;
     int vertTicksDelay = 0;
+
+    @Override
+    public void onEnable() {
+        if(!mc.theWorld.isAirBlock(new BlockPos(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ))) { insideABlock = true; isPhasing = true; }
+        super.onEnable();
+    }
 
     @Override
     public void onDisable() {
@@ -38,7 +49,7 @@ public class Phase extends Module {
         BibirVariables.allowBlockBreaking = true;
         if (!isPhasing) return;
 
-        if (startY - mc.thePlayer.getEntityBoundingBox().minY >= 0.99) {
+        if (startY - mc.thePlayer.getEntityBoundingBox().minY >= 0.99 || insideABlock) {
             BibirVariables.phaseSneak = true;
             BibirVariables.phasing = true;
         }

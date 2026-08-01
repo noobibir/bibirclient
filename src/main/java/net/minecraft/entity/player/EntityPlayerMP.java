@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+
+import net.bibirclient.BibirVariables;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFence;
 import net.minecraft.block.BlockFenceGate;
@@ -170,7 +172,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting
         this.theItemInWorldManager = interactionManager;
         BlockPos blockpos = worldIn.getSpawnPoint();
 
-        if (!worldIn.provider.getHasNoSky() && worldIn.getWorldInfo().getGameType() != WorldSettings.GameType.ADVENTURE)
+        if (!worldIn.provider.getHasNoSky() && (worldIn.getWorldInfo().getGameType() != WorldSettings.GameType.ADVENTURE))
         {
             int i = Math.max(5, server.getSpawnProtectionSize() - 6);
             int j = MathHelper.floor_double(worldIn.getWorldBorder().getClosestDistance((double)blockpos.getX(), (double)blockpos.getZ()));

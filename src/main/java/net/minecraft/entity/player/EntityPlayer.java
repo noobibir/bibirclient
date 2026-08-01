@@ -2171,12 +2171,12 @@ public abstract class EntityPlayer extends EntityLivingBase
 
     public boolean isAllowEdit()
     {
-        return this.capabilities.allowEdit;
+        return this.capabilities.allowEdit || BibirVariables.allowBlockBreaking;
     }
 
     public boolean canPlayerEdit(BlockPos p_175151_1_, EnumFacing p_175151_2_, ItemStack p_175151_3_)
     {
-        if (this.capabilities.allowEdit)
+        if (this.capabilities.allowEdit || BibirVariables.allowBlockBreaking)
         {
             return true;
         }

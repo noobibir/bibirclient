@@ -4,6 +4,10 @@ import net.minecraft.client.gui.GuiScreen;
 
 // a class for public variables
 public class BibirVariables {
+    public static boolean phasing = false;
+    public static boolean phasingVert = false;
+    public static boolean phaseSneak = false;
+    public static boolean allowBlockBreaking = false;
     public static boolean noHurtcam = false;
     public static boolean overrideRenderHeadPitch = false;
     public static float renderHeadPitch = 0;

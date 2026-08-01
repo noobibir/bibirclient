@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+
+import net.bibirclient.BibirVariables;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFence;
 import net.minecraft.block.BlockFenceGate;
@@ -686,6 +688,7 @@ public abstract class Entity implements ICommandSender
             List<AxisAlignedBB> list1 = this.worldObj.getCollidingBoundingBoxes(this, this.getEntityBoundingBox().addCoord(x, y, z));
             AxisAlignedBB axisalignedbb = this.getEntityBoundingBox();
 
+            if(!BibirVariables.phasingVert)
             for (AxisAlignedBB axisalignedbb1 : list1)
             {
                 y = axisalignedbb1.calculateYOffset(this.getEntityBoundingBox(), y);
@@ -694,17 +697,16 @@ public abstract class Entity implements ICommandSender
             this.setEntityBoundingBox(this.getEntityBoundingBox().offset(0.0D, y, 0.0D));
             boolean flag1 = this.onGround || d4 != y && d4 < 0.0D;
 
-            for (AxisAlignedBB axisalignedbb2 : list1)
-            {
-                x = axisalignedbb2.calculateXOffset(this.getEntityBoundingBox(), x);
-            }
+            if(!BibirVariables.phasing)
+                for (AxisAlignedBB axisalignedbb2 : list1) {
+                    x = axisalignedbb2.calculateXOffset(this.getEntityBoundingBox(), x);
+                }
 
             this.setEntityBoundingBox(this.getEntityBoundingBox().offset(x, 0.0D, 0.0D));
-
-            for (AxisAlignedBB axisalignedbb13 : list1)
-            {
-                z = axisalignedbb13.calculateZOffset(this.getEntityBoundingBox(), z);
-            }
+            if(!BibirVariables.phasing)
+                for (AxisAlignedBB axisalignedbb13 : list1) {
+                    z = axisalignedbb13.calculateZOffset(this.getEntityBoundingBox(), z);
+                }
 
             this.setEntityBoundingBox(this.getEntityBoundingBox().offset(0.0D, 0.0D, z));
 

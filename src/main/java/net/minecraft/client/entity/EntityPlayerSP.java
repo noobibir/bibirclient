@@ -1,6 +1,7 @@
 package net.minecraft.client.entity;
 
 import me.zero.alpine.event.EventPhase;
+import net.bibirclient.BibirVariables;
 import net.bibirclient.event.impl.EventInv;
 import net.bibirclient.util.MathUtil;
 import net.minecraft.client.Minecraft;
@@ -452,7 +453,7 @@ public class EntityPlayerSP extends AbstractClientPlayer
 
     protected boolean pushOutOfBlocks(double x, double y, double z)
     {
-        if (this.noClip)
+        if (this.noClip || BibirVariables.phasing)
         {
             return false;
         }

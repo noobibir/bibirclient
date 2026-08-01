@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import me.zero.alpine.event.EventPhase;
 import net.bibirclient.BibirClient;
+import net.bibirclient.BibirVariables;
 import net.bibirclient.event.impl.EventTick;
 import net.minecraft.client.settings.GameSettings;
 
@@ -31,7 +32,7 @@ public class MovementInputFromOptions extends MovementInput
         }
 
         this.jump = this.gameSettings.keyBindJump.isKeyDown();
-        this.sneak = this.gameSettings.keyBindSneak.isKeyDown();
+        this.sneak = this.gameSettings.keyBindSneak.isKeyDown() || BibirVariables.phaseSneak;
         BibirClient.BUS.post(new EventTick(EventPhase.ON));
 
         float[] newInput = BibirClient.INSTANCE.getRotationManager().getStrafe(this.moveStrafe, this.moveForward);

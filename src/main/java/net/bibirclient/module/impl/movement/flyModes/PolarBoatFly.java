@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PolarBoatFly extends FlyMode {
-    private double playerY;
     private boolean allowFly = false;
     private List<Packet> packets = new ArrayList<>();
     private boolean delayPackets = false;
@@ -53,10 +52,6 @@ public class PolarBoatFly extends FlyMode {
         }
 
         delayPackets = true;
-        ChatUtil.addChatMessage("broke boat", true);
-
-        if (mc.thePlayer == null) return;
-        playerY = mc.thePlayer.posY;
     }
 
     @Override
@@ -76,7 +71,6 @@ public class PolarBoatFly extends FlyMode {
         if (p instanceof S32PacketConfirmTransaction) {
             e.cancel();
             packets.add(p);
-            ChatUtil.addChatMessage("cancelled S32", true);
         }
     }
 
@@ -85,10 +79,6 @@ public class PolarBoatFly extends FlyMode {
         boolean boatKilled = targetBoat.isDead || !mc.theWorld.loadedEntityList.contains(targetBoat);
         if (boatKilled) allowFly = true;
         if (!allowFly) return;
-
-        mc.thePlayer.motionX = 0;
-        mc.thePlayer.motionY = 0;
-        mc.thePlayer.motionZ = 0;
 
         float yaw = mc.thePlayer.rotationYaw;
         float speed = ((FloatSetting) settings.get().get("flySpeed")).getValue();
@@ -100,32 +90,31 @@ public class PolarBoatFly extends FlyMode {
         boolean up = mc.gameSettings.keyBindJump.isKeyDown();
         boolean down = mc.gameSettings.keyBindSneak.isKeyDown();
 
-        double oldX = mc.thePlayer.posX;
-        double oldZ = mc.thePlayer.posZ;
+        mc.thePlayer.motionX = 0;
+        mc.thePlayer.motionY = 0;
+        mc.thePlayer.motionZ = 0;
 
         if (left) {
-            oldX += Math.sin(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
-            oldZ += Math.cos(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = Math.sin(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = Math.cos(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
         }
         if (right) {
-            oldX += Math.sin(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
-            oldZ += Math.cos(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = Math.sin(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = Math.cos(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
         }
         if (forward) {
-            oldX -= Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
-            oldZ -= Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = -Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = -Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
         }
         if (backward) {
-            oldX += Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
-            oldZ += Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
         }
         if (up) {
-            playerY += speed;
+            mc.thePlayer.motionY = speed;
         }
         if (down) {
-            playerY -= speed;
+            mc.thePlayer.motionY = -speed;
         }
-
-        mc.thePlayer.setPosition(oldX, playerY, oldZ);
     }
 }

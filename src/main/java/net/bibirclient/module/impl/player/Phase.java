@@ -1,5 +1,6 @@
 package net.bibirclient.module.impl.player;
 
+import me.zero.alpine.event.EventPhase;
 import me.zero.alpine.listener.Subscribe;
 import net.bibirclient.BibirVariables;
 import net.bibirclient.event.impl.EventPacket;
@@ -46,6 +47,7 @@ public class Phase extends Module {
 
     @Subscribe
     public void onTick(EventTick event) {
+        if (event.getPhase() != EventPhase.PRE) return;
         BibirVariables.allowBlockBreaking = true;
         if (!isPhasing) return;
 
@@ -56,7 +58,7 @@ public class Phase extends Module {
         if (vertTicks > 5) {
             BibirVariables.phasingVert = false;
             vertTicks = 0;
-            vertTicksDelay = 60;
+            vertTicksDelay = 20;
         }
         if (mc.gameSettings.keyBindSneak.isKeyDown() && vertTicksDelay <= 0) {
             vertTicks++;

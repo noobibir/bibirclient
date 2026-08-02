@@ -252,6 +252,20 @@ public class GuiAccounts extends GuiScreen {
     }
 
     @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+
+        if (mouseButton == 0) {
+            for (int i = 0; i < accounts.size(); i++) {
+                if (mouseX >= 111 && mouseX <= 250 && mouseY >= i * 32 + 5 && mouseY <= i * 32 + 37) {
+                    accInd = i;
+                    return;
+                }
+            }
+        }
+    }
+
+    @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         if (selectedScreen != null) {
             selectedScreen.drawScreen(mouseX, mouseY, partialTicks);

@@ -13,6 +13,8 @@ import java.util.concurrent.Callable;
 
 import me.zero.alpine.event.EventPhase;
 import net.bibirclient.BibirVariables;
+import net.bibirclient.module.impl.visual.FreeCam;
+import net.bibirclient.util.ChatUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBed;
 import net.minecraft.block.material.Material;
@@ -857,6 +859,14 @@ public class EntityRenderer implements IResourceManagerReloadListener
             }
         }
 
+        FreeCam fc = (FreeCam) BibirClient.INSTANCE.getModuleManager().getModule(FreeCam.class);
+        if (fc.isToggled()) {
+            double camX = fc.prevcameraX + (fc.cameraX - fc.prevcameraX) * (double)partialTicks;
+            double camY = fc.prevcameraY + (fc.cameraY - fc.prevcameraY) * (double)partialTicks;
+            double camZ = fc.prevcameraZ + (fc.cameraZ - fc.prevcameraZ) * (double)partialTicks;
+            GlStateManager.translate(d0 - camX, d1 - (camY + f), d2 - camZ);
+        }
+
         GlStateManager.translate(0.0F, -f, 0.0F);
         d0 = entity.prevPosX + (entity.posX - entity.prevPosX) * (double)partialTicks;
         d1 = entity.prevPosY + (entity.posY - entity.prevPosY) * (double)partialTicks + (double)f;
@@ -1460,7 +1470,7 @@ public class EntityRenderer implements IResourceManagerReloadListener
             Entity entity = this.mc.getRenderViewEntity();
             boolean flag = entity instanceof EntityPlayer && !this.mc.gameSettings.hideGUI;
 
-            if (flag && !((EntityPlayer)entity).capabilities.allowEdit)
+            if (flag && !((EntityPlayer)entity).capabilities.allowEdit && !BibirVariables.allowBlockBreaking)
             {
                 ItemStack itemstack = ((EntityPlayer)entity).getCurrentEquippedItem();
 
@@ -1595,6 +1605,10 @@ public class EntityRenderer implements IResourceManagerReloadListener
         ClippingHelper clippinghelper = ClippingHelperImpl.getInstance();
         this.mc.mcProfiler.endStartSection("culling");
         clippinghelper.disabled = Config.isShaders() && !Shaders.isFrustumCulling();
+        FreeCam fc = (FreeCam) BibirClient.INSTANCE.getModuleManager().getModule(FreeCam.class);
+        if (fc.isToggled()) {
+            clippinghelper.disabled = true;
+        }
         ICamera icamera = new Frustum(clippinghelper);
         Entity entity = this.mc.getRenderViewEntity();
         double d0 = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * (double)partialTicks;

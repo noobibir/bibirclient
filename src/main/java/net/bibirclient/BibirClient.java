@@ -40,7 +40,7 @@ public enum BibirClient implements Subscriber {
     public final File bindsFile = new File("bibir-client/binds.bibir");
     public final File defaultConfig = new File("bibir-client/config/default.bibir");
     public final File bivirFile = new File("bibir-client/bivirs.bibir");
-    public final File accountsFile = new File("bibir-client/accounts.bibir");
+    public final File accountsFile = new File("bibir-client/accounts.jbibir");
 
     public static final EventBus BUS = EventManager.builder()
             .setName("root/bibir")

@@ -14,7 +14,7 @@ public class ESPSetting extends CategorySetting {
         super(name, new MapBuilder.LinkedHashMapBuilder<String, Setting>()
                 .add("mode", new ChoiceSetting("esp-mode", new String[]{"none", "full-box", "box-edges", "circle"}, "full-box"))
                 .add("boxSizeX", new FloatSetting("box size x", 1, 0, 3))
-                .add("boxSizeY", new FloatSetting("box size y", 1, 0, 3))
+                .add("boxSizeY", new FloatSetting("box size y", 2, 0, 3))
                 .add("boxSizeZ", new FloatSetting("box size z", 1, 0, 3))
                 .add("lineWidth", new FloatSetting("line width", 1, 0, 5))
                 .add("circleRadius", new FloatSetting("circle radius", 1, 0, 3))

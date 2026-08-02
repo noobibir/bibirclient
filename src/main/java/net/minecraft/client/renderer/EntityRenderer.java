@@ -789,7 +789,7 @@ public class EntityRenderer implements IResourceManagerReloadListener
                     f5 = f5 * 0.1F;
                     MovingObjectPosition movingobjectposition = this.mc.theWorld.rayTraceBlocks(new Vec3(d0 + (double)f3, d1 + (double)f4, d2 + (double)f5), new Vec3(d0 - d4 + (double)f3 + (double)f5, d1 - d6 + (double)f4, d2 - d5 + (double)f5));
 
-                    if (movingobjectposition != null)
+                    if (movingobjectposition != null && !BibirVariables.cameraClip)
                     {
                         double d7 = movingobjectposition.hitVec.distanceTo(new Vec3(d0, d1, d2));
 

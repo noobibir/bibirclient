@@ -8,6 +8,7 @@ import me.zero.alpine.listener.Subscribe;
 import me.zero.alpine.listener.Subscriber;
 import net.bibirclient.ui.animations.AnimationManager;
 import net.bibirclient.util.BivirManager;
+import net.bibirclient.util.Hotbar;
 import net.minecraft.client.Minecraft;
 import lombok.Getter;
 import net.bibirclient.ui.clickgui.ClickGUI;
@@ -33,6 +34,7 @@ public enum BibirClient implements Subscriber {
     private ClickerManager clickerManager;
     private CommandManager commandManager;
     private AnimationManager animManager;
+    private Hotbar hotbar;
     private ClickGUI clickGUI;
 
     public final File clientFolder = new File("bibir-client");
@@ -62,6 +64,7 @@ public enum BibirClient implements Subscriber {
         clickerManager = new ClickerManager();
         animManager = new AnimationManager();
         moduleManager = new ModuleManager();
+        hotbar = new Hotbar();
         clickGUI = new ClickGUI();
         moduleManager.registerModule(clickGUI);
         clickGUI.createScreen();

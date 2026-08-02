@@ -51,7 +51,6 @@ public class Velocity extends Module {
 
     @Override
     public void onSettingChanged() {
-        super.onSettingChanged();
         updateSettings();
     }
 
@@ -79,7 +78,7 @@ public class Velocity extends Module {
 
     @Subscribe
     public void onUpdate (EventTick e) {
-        if (e.getPhase() == EventPhase.PRE && !e.isCancelled()) {
+        if (e.getPhase() == EventPhase.POST && !e.isCancelled()) {
             if (ticksUntilJump > 0) {
                 ticksUntilJump--;
             }

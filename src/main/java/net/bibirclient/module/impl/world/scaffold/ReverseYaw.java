@@ -244,6 +244,7 @@ public class ReverseYaw extends ScaffoldMode {
         }
 
         if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(), ray.getBlockPos(), ray.sideHit, ray.hitVec)) {
+            mc.thePlayer.swingItem();
             if (mc.thePlayer.getHeldItem().stackSize <= 0) {
                 mc.thePlayer.destroyCurrentEquippedItem();
             }

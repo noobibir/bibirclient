@@ -368,16 +368,7 @@ public class PlayerControllerMP
                 if (this.curBlockDamageMP >= 1.0F)
                 {
                     this.isHittingBlock = false;
-                    if (ViaLoadingBase.getInstance().getTargetVersion().newerThanOrEqualTo(ProtocolVersion.v1_19)) {
-                        PacketWrapper packet = PacketWrapper.create(ServerboundPackets1_19.PLAYER_ACTION, Via.getManager().getConnectionManager().getConnections().iterator().next());
-                        packet.write(Types.VAR_INT, C07PacketPlayerDigging.Action.STOP_DESTROY_BLOCK.ordinal());
-                        packet.write(Types.BLOCK_POSITION1_14, new BlockPosition(posBlock.getX(), posBlock.getY(), posBlock.getZ()));
-                        packet.write(Types.BYTE, (byte) directionFacing.getIndex());
-                        packet.write(Types.VAR_INT, this.getSequenceId());
-                        packet.sendToServer(Protocol1_19To1_18_2.class);
-                    } else {
-                        this.netClientHandler.addToSendQueue(new C07PacketPlayerDigging(C07PacketPlayerDigging.Action.STOP_DESTROY_BLOCK, posBlock, directionFacing));
-                    }
+                    stopDestroyingBlock(posBlock, directionFacing);
                     this.onPlayerDestroyBlock(posBlock, directionFacing);
                     this.curBlockDamageMP = 0.0F;
                     this.stepSoundTickCounter = 0.0F;
@@ -391,6 +382,19 @@ public class PlayerControllerMP
         else
         {
             return this.clickBlock(posBlock, directionFacing);
+        }
+    }
+
+    public void stopDestroyingBlock(BlockPos posBlock, EnumFacing directionFacing) {
+        if (ViaLoadingBase.getInstance().getTargetVersion().newerThanOrEqualTo(ProtocolVersion.v1_19)) {
+            PacketWrapper packet = PacketWrapper.create(ServerboundPackets1_19.PLAYER_ACTION, Via.getManager().getConnectionManager().getConnections().iterator().next());
+            packet.write(Types.VAR_INT, C07PacketPlayerDigging.Action.STOP_DESTROY_BLOCK.ordinal());
+            packet.write(Types.BLOCK_POSITION1_14, new BlockPosition(posBlock.getX(), posBlock.getY(), posBlock.getZ()));
+            packet.write(Types.BYTE, (byte) directionFacing.getIndex());
+            packet.write(Types.VAR_INT, this.getSequenceId());
+            packet.sendToServer(Protocol1_19To1_18_2.class);
+        } else {
+            this.netClientHandler.addToSendQueue(new C07PacketPlayerDigging(C07PacketPlayerDigging.Action.STOP_DESTROY_BLOCK, posBlock, directionFacing));
         }
     }
 

@@ -248,19 +248,21 @@ public class ReverseYaw extends ScaffoldMode {
             return;
         }
 
-        if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(), ray.getBlockPos(), ray.sideHit, ray.hitVec)) {
-            boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
+        if (mc.theWorld.getBlockState(ray.getBlockPos().offset(ray.sideHit)).getBlock() == Blocks.air) {
+            if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(), ray.getBlockPos(), ray.sideHit, ray.hitVec)) {
+                boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
 
-            if (swing[0]) {
-                ((EntityLivingBase) mc.thePlayer).swingItem();
+                if (swing[0]) {
+                    ((EntityLivingBase) mc.thePlayer).swingItem();
+                }
+                if (swing[1]) {
+                    mc.thePlayer.sendQueue.addToSendQueue(new C0APacketAnimation());
+                }
+                if (mc.thePlayer.getHeldItem().stackSize <= 0) {
+                    mc.thePlayer.destroyCurrentEquippedItem();
+                }
+                blocksPlaced++;
             }
-            if (swing[1]) {
-                mc.thePlayer.sendQueue.addToSendQueue(new C0APacketAnimation());
-            }
-            if (mc.thePlayer.getHeldItem().stackSize <= 0) {
-                mc.thePlayer.destroyCurrentEquippedItem();
-            }
-            blocksPlaced++;
         }
     });
 

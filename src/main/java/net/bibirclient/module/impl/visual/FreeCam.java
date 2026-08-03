@@ -4,17 +4,13 @@ import me.zero.alpine.event.EventPhase;
 import me.zero.alpine.listener.Subscribe;
 import net.bibirclient.BibirClient;
 import net.bibirclient.BibirVariables;
-import net.bibirclient.event.impl.Event3D;
-import net.bibirclient.event.impl.EventKey;
 import net.bibirclient.event.impl.EventTick;
 import net.bibirclient.module.Category;
 import net.bibirclient.module.Module;
 import net.bibirclient.module.ModuleInfo;
-import net.bibirclient.module.ModuleManager;
-import net.bibirclient.util.ChatUtil;
-import net.minecraft.entity.Entity;
+import net.bibirclient.moduleSettings.settings.impl.basic.FloatSetting;
+import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
 
-import javax.vecmath.Vector2f;
 import javax.vecmath.Vector3f;
 
 @ModuleInfo(name = "FreeCam", category = Category.Visual, description = "")
@@ -22,6 +18,11 @@ public class FreeCam extends Module {
     public double cameraX, cameraY, cameraZ;
     public double prevcameraX, prevcameraY, prevcameraZ;
     boolean oldForward, oldBackward, oldRight, oldLeft, oldJump, oldSneak;
+
+    public FreeCam() {
+        settings.addSetting("speed", new FloatSetting("speed", 0.5f, 0, 5));
+    }
+
     @Override
     public void onEnable() {
         BibirVariables.cameraClip = true;
@@ -41,6 +42,7 @@ public class FreeCam extends Module {
         super.onDisable();
         BibirVariables.cameraClip = BibirClient.INSTANCE.getModuleManager().getModule(CameraClip.class).isToggled();
     }
+
     @Subscribe
     public void onTick(EventTick event) {
         if (event.getPhase() == EventPhase.ON)  {
@@ -84,7 +86,7 @@ public class FreeCam extends Module {
         double rightX = Math.cos(yaw);
         double rightZ = Math.sin(yaw);
 
-        double speed = 0.5;
+        double speed = get("speed", FloatSetting.class).getValue();;
 
         prevcameraX = cameraX;
         prevcameraY = cameraY;

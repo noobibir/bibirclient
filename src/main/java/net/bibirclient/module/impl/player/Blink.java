@@ -36,6 +36,7 @@ public class Blink extends Module {
     private List<Vec3> trail;
     private Vec3 startPos;
     private int blinkTicks;
+    private boolean disablePacketsListener = false;
 
     public Blink() {
         List<Class<? extends Packet>> packetInClasses = new ArrayList<>(PacketUtil.packetsIn);
@@ -117,19 +118,26 @@ public class Blink extends Module {
     }
 
     private void releasePackets() {
-        for (Packet p : packetsOut) {
+        disablePacketsListener = true;
+        while (!packetsOut.isEmpty()) {
+            Packet p = packetsOut.get(0);
+            packetsOut.remove(0);
             mc.thePlayer.sendQueue.addToSendQueue(p);
         }
         INetHandler netHandler = mc.getNetHandler();
-        for (Packet p : packetsIn) {
+        while (!packetsIn.isEmpty()) {
+            Packet p = packetsIn.get(0);
+            packetsIn.remove(0);
             try {
                 p.processPacket(netHandler);
             } catch (Exception ignored) {}
         }
+        disablePacketsListener = false;
     }
 
     @Subscribe
     public void onPacket (EventPacket e) {
+        if (e.isCancelled() || disablePacketsListener) return;
         Packet p = e.getPacket();
         for (Class<? extends Packet> packetType : packetsSelected) {
             if (packetType.isInstance(p)) {
@@ -163,8 +171,8 @@ public class Blink extends Module {
         blinkTicks--;
         if (blinkTicks <= 0) {
             releasePackets();
-            startPos = mc.thePlayer.getPositionVector();
             trail.clear();
+            startPos = mc.thePlayer.getPositionVector();
             blinkTicks = get("pulseTicks", IntSetting.class).getValue();
         }
     }

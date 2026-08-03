@@ -23,11 +23,17 @@ public class BindCommand extends Command {
         }
 
         String moduleName = args[0];
-        String key = args[1];
+        String key = args[1].toUpperCase();
 
         ModuleManager mm = BibirClient.INSTANCE.getModuleManager();
         for (Module m : mm.getModules().values()) {
             if (m.getName().equalsIgnoreCase(moduleName)) {
+                if (key.equals("NONE")) {
+                    m.setKey(Keyboard.KEY_NONE);
+                    ChatUtil.addChatMessage("unbound module " + m.getName(), true);
+                    return;
+                }
+
                 int index = Keyboard.getKeyIndex(key);
                 if (index == 0) {
                     ChatUtil.addChatMessage("invalid key: " + key, true);
@@ -35,6 +41,7 @@ public class BindCommand extends Command {
                     m.setKey(index);
                     ChatUtil.addChatMessage("bound module " + m.getName() + " to key " + key, true);
                 }
+                return;
             }
         }
     }

@@ -6,6 +6,7 @@ import net.bibirclient.BibirClient;
 import net.bibirclient.BibirVariables;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiLabel;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.network.NetworkPlayerInfo;
@@ -19,6 +20,7 @@ import org.apache.http.util.EntityUtils;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
+import java.awt.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -273,22 +275,26 @@ public class GuiAccounts extends GuiScreen {
             drawRect(0, 0, this.width, this.height, 0xFF000000);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
+        fontRendererObj.drawString(
+                "username: " + mc.getSession().getUsername(),
+                120, 10, 0xFFFFFFFF
+        );
         for (int i = 0; i < accounts.size(); i++) {
             Account acc = accounts.get(i);
             mc.getTextureManager().bindTexture(acc.info.getLocationSkin());
             GlStateManager.color(1, 1, 1, 1);
-            drawModalRectWithCustomSizedTexture(112, i * 32 + 5, 32, 32, 32, 32, 256, 256);
+            drawModalRectWithCustomSizedTexture(112, i * 32 + 20, 32, 32, 32, 32, 256, 256);
             GL11.glPushMatrix();
             GL11.glScalef(2, 2, 2);
-            drawString(fontRendererObj, acc.session.getUsername(), 73, i * 16 + 2, 0xFFFFFFFF);
+            drawString(fontRendererObj, acc.session.getUsername(), 73, i * 16 + 10, 0xFFFFFFFF);
             drawString(fontRendererObj, "type: " + (acc.session.getToken().equals("0") ? "cracked" : "token"),
-                    73, i * 16 + 8, 0xFFFFFFFF);
+                    73, i * 16 + 16, 0xFFFFFFFF);
             GL11.glPopMatrix();
             if (accInd == i) {
                 int left = 111;
-                int right = 250;
-                int top = i * 32 + 5;
-                int bottom = i * 32 + 37;
+                int right = 400;
+                int top = i * 32 + 20;
+                int bottom = i * 32 + 52;
                 drawHorizontalLine(left, right, top, 0xFFFFFFFF);
                 drawHorizontalLine(left, right, bottom, 0xFFFFFFFF);
                 drawVerticalLine(left, top, bottom, 0xFFFFFFFF);

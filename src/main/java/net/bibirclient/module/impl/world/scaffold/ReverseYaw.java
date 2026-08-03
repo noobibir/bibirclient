@@ -1,5 +1,6 @@
 package net.bibirclient.module.impl.world.scaffold;
 
+import com.sun.org.apache.xpath.internal.operations.Mult;
 import me.zero.alpine.event.EventPhase;
 import me.zero.alpine.listener.Listener;
 import me.zero.alpine.listener.Subscribe;
@@ -15,11 +16,13 @@ import net.bibirclient.util.rotUtil.RotationManager;
 import net.bibirclient.util.rotUtil.rotTypes.RotationBase;
 import net.bibirclient.module.impl.world.ScaffoldModule;
 import net.minecraft.block.Block;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.play.client.C0APacketAnimation;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.MovingObjectPosition;
@@ -90,6 +93,8 @@ public class ReverseYaw extends ScaffoldMode {
         settings = new CategorySetting("reverse yaw", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
                 .add("minDist", new FloatSetting("min dist", 0.2f, 0, 0.5f))
                 .add("reuseRotation", new BooleanSetting("reuse previous rotation", true))
+                .add("swing", new MultiChoiceSetting("swing",
+                        new String[] {"client", "server"}, new boolean[] {false, true}))
                 .add("rot45", new BooleanSetting("yaw mod 45", false))
                 .add("rotation", new RotationSetting("rotations"))
                 .add("sneak", new CategorySetting("sneak", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
@@ -244,7 +249,14 @@ public class ReverseYaw extends ScaffoldMode {
         }
 
         if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(), ray.getBlockPos(), ray.sideHit, ray.hitVec)) {
-            mc.thePlayer.swingItem();
+            boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
+
+            if (swing[0]) {
+                ((EntityLivingBase) mc.thePlayer).swingItem();
+            }
+            if (swing[1]) {
+                mc.thePlayer.sendQueue.addToSendQueue(new C0APacketAnimation());
+            }
             if (mc.thePlayer.getHeldItem().stackSize <= 0) {
                 mc.thePlayer.destroyCurrentEquippedItem();
             }

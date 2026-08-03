@@ -55,7 +55,7 @@ public class Phase extends Module {
             BibirVariables.phaseSneak = true;
             BibirVariables.phasing = true;
         }
-        if (vertTicks > 5) {
+        if (vertTicks > 2) {
             BibirVariables.phasingVert = false;
             vertTicks = 0;
             vertTicksDelay = 20;

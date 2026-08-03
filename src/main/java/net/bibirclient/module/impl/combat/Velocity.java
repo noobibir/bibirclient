@@ -51,6 +51,7 @@ public class Velocity extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         updateSettings();
     }
 

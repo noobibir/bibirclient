@@ -311,6 +311,7 @@ public class Backtrack extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         String delayMode = ((ChoiceSetting)this.settings.get().get("delayMode")).getValue();
         boolean small = delayMode.equals("small");
         boolean big = delayMode.equals("big");

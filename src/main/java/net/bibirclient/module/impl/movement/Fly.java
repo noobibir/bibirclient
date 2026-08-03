@@ -76,6 +76,7 @@ public class Fly extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         FlyMode selectedFly = getSelectedFly();
         if (selectedFly != null) {
             settings.addSetting("flySettings", selectedFly.settings);

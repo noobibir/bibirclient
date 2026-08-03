@@ -79,6 +79,7 @@ public class ESPModule extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         boolean useHitbox = ((BooleanSetting) settings.get().get("useHitbox")).getValue();
         Setting sizeX = settings.get().get("sizeX");
         Setting sizeY = settings.get().get("sizeY");

@@ -54,12 +54,9 @@ public class ESPSetting extends CategorySetting {
     }
 
     @Override
-    public boolean mouseClicked(int mouseX, int mouseY) {
-        boolean changed = super.mouseClicked(mouseX, mouseY);
-        if (changed) {
-            updateSettings();
-        }
-        return changed;
+    public void onSettingChanged() {
+        super.onSettingChanged();
+        updateSettings();
     }
 
     public void renderESP(Vec3 at, float partialTicks) {

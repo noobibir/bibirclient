@@ -19,6 +19,7 @@ public class DelayModifier extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         BibirVariables.rightClickDelay = get("rightClick", IntSetting.class).getValue();
         BibirVariables.jumpDelay = get("jump", IntSetting.class).getValue();
     }

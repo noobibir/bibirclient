@@ -55,6 +55,7 @@ public class MainMenu extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         updateMode();
     }
 }

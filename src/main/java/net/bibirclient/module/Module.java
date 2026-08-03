@@ -1,7 +1,7 @@
 package net.bibirclient.module;
 
 import me.zero.alpine.listener.Subscriber;
-import net.bibirclient.ui.clickgui.ClickGUIScreen;
+import net.bibirclient.moduleSettings.settings.impl.basic.CategorySetting;
 import net.minecraft.client.Minecraft;
 import net.bibirclient.event.impl.EventModuleToggle;
 import net.bibirclient.BibirClient;
@@ -50,7 +50,13 @@ public abstract class Module implements Subscriber {
         else onDisable();
     }
     public void onConfigLoad() {}
-    public void onSettingChanged() {}
+    public void onSettingChanged() {
+        for (Setting s : this.settings.get().values()) {
+            if (s instanceof CategorySetting) {
+                ((CategorySetting) s).onSettingChanged();
+            }
+        }
+    }
     public <T extends Setting> T get(String name, Class<T> settingClass) {
         Setting s = settings.get().get(name);
         return settingClass.cast(s);

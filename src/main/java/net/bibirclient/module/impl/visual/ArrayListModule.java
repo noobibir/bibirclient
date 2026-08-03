@@ -39,6 +39,7 @@ public class ArrayListModule extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         updateFont();
     }
 

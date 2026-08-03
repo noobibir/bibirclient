@@ -40,6 +40,7 @@ public class Animations extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         AnimationManager am = BibirClient.INSTANCE.getAnimManager();
         am.selectedAnim = getAnim();
         am.noSwing = get("noSwing", BooleanSetting.class).getValue();

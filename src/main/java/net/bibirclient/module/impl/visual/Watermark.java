@@ -44,6 +44,7 @@ public class Watermark extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         String mode = get("mode", ChoiceSetting.class).getValue();
         settings.get().get("color").isVisible = mode.equals("text");
     }

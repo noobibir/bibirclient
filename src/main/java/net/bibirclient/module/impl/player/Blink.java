@@ -98,6 +98,7 @@ public class Blink extends Module {
 
     @Override
     public void onSettingChanged() {
+        super.onSettingChanged();
         packetsSelected.clear();
 
         boolean[] selectedIn = ((MultiChoiceSetting) settings.get().get("packetsIn")).getValue();

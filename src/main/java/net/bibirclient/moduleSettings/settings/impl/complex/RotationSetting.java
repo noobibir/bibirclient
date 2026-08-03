@@ -74,12 +74,9 @@ public class RotationSetting extends CategorySetting {
     }
 
     @Override
-    public boolean mouseClicked(int mouseX, int mouseY) {
-        boolean changed = super.mouseClicked(mouseX, mouseY);
-        if (changed) {
-            updateSettings();
-        }
-        return changed;
+    public void onSettingChanged() {
+        super.onSettingChanged();
+        updateSettings();
     }
 
     public RotationBase getRotation(float targetYaw, float targetPitch) {

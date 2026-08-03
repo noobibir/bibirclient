@@ -96,6 +96,14 @@ public class CategorySetting extends Setting {
         return changed;
     }
 
+    public void onSettingChanged() {
+        for (Setting s : this.settingsIn.values()) {
+            if (s instanceof CategorySetting) {
+                ((CategorySetting) s).onSettingChanged();
+            }
+        }
+    }
+
     @Override
     public void render() {
         if (!isVisible) {

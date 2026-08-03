@@ -80,7 +80,7 @@ public class Phase extends Module {
         }
         isPhasing = true;
         if (event.getPacket() instanceof C03PacketPlayer) {
-            mc.thePlayer.sendQueue.addToSendQueue(new C07PacketPlayerDigging(C07PacketPlayerDigging.Action.STOP_DESTROY_BLOCK, mc.objectMouseOver.getBlockPos(), EnumFacing.UP));
+            mc.playerController.stopDestroyingBlock(mc.objectMouseOver.getBlockPos(), EnumFacing.UP);
             for (int i = 0; i < 2; i++) {
                 mc.thePlayer.sendQueue.getNetworkManager().sendPacket(new C03PacketPlayer.C04PacketPlayerPosition(mc.thePlayer.posX, mc.thePlayer.getEntityBoundingBox().minY, mc.thePlayer.posZ, mc.thePlayer.onGround));
             }

@@ -98,8 +98,12 @@ public class ModuleManager {
                         line = br.readLine();
                         continue;
                     }
-                    s.fromString(value);
-                    module.onSettingChanged();
+                    boolean suc = s.fromString(value);
+                    if (!suc) {
+                        ChatUtil.addChatMessage("&4[e] &fInvalid value in config: " + value, true);
+                    } else {
+                        module.onSettingChanged();
+                    }
                 } else {
                     CategorySetting catIn = (CategorySetting) module.settings.get().get(settingPath[0]);
                     if (catIn == null) {

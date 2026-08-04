@@ -55,6 +55,7 @@ public class KillAura extends Module {
         settings.addSetting("attackRange", new FloatSetting("attack range", 3, 0, 6));
         settings.addSetting("scanRange", new FloatRangeSetting("scan range", 5, 6, 0, 10));
         settings.addSetting("keepSprint", new BooleanSetting("keep sprint", false));
+        settings.addSetting("inv", new BooleanSetting("attack in inventory", false));
         settings.addSetting("targets", new MultiChoiceSetting("targets",
                 new String[] {"players", "mobs", "animals"}, new boolean[] {true, false, false}));
         settings.addSetting("targetPriority", new ChoiceSetting("priority mode",
@@ -179,6 +180,10 @@ public class KillAura extends Module {
     @Subscribe
     public void onRotTick (PostRotTick e) {
         if (target == null) {
+            return;
+        }
+
+        if (mc.currentScreen != null && !get("inv", BooleanSetting.class).getValue()) {
             return;
         }
 

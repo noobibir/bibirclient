@@ -96,6 +96,7 @@ public enum BibirClient implements Subscriber {
     public ClickerManager getClickerManager() {return clickerManager;}
     public ModuleManager getModuleManager() {return moduleManager;}
     public AnimationManager getAnimManager() {return animManager;}
+    public Hotbar getHotbar() {return hotbar;}
     public ClickGUI getClickGUI() {return clickGUI;}
 
     public final void shutdown () {

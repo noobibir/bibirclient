@@ -5,6 +5,7 @@ import me.zero.alpine.listener.Subscriber;
 import net.bibirclient.BibirClient;
 import net.bibirclient.event.impl.EventPacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.client.C09PacketHeldItemChange;
 
@@ -17,26 +18,27 @@ public class Hotbar implements Subscriber {
         mc = BibirClient.MC;
     }
 
-    @Subscribe
-    public void onPacket(EventPacket e) {
-        Packet<?> p = e.getPacket();
-        if (p instanceof C09PacketHeldItemChange && serverSlot != -1) {
-            e.cancel();
-        }
-    }
-
     public void setSlot(int slot) {
-        if (serverSlot != slot) {
-            mc.thePlayer.sendQueue.addToSendQueue(new C09PacketHeldItemChange(slot));
-        }
+        serverSlot = slot;
     }
 
     public void unsetSlot() {
-        setSlot(mc.thePlayer.inventory.currentItem);
         serverSlot = -1;
     }
 
-    public int getServerSlot() {
-        return serverSlot;
+    public int getSlot() {
+        if (serverSlot == -1) {
+            return mc.thePlayer.inventory.currentItem;
+        } else {
+            return serverSlot;
+        }
+    }
+
+    public ItemStack getItem() {
+        if (serverSlot == -1) {
+            return mc.thePlayer.getHeldItem();
+        } else {
+            return mc.thePlayer.inventory.getStackInSlot(serverSlot);
+        }
     }
 }

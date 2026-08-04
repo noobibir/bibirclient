@@ -1,15 +1,14 @@
 package net.bibirclient.module.impl.world.scaffold;
 
-import com.sun.org.apache.xpath.internal.operations.Mult;
 import me.zero.alpine.event.EventPhase;
 import me.zero.alpine.listener.Listener;
 import me.zero.alpine.listener.Subscribe;
+import net.bibirclient.BibirClient;
 import net.bibirclient.event.impl.EventTick;
 import net.bibirclient.event.impl.PostRotTick;
 import net.bibirclient.moduleSettings.settings.Setting;
 import net.bibirclient.moduleSettings.settings.impl.basic.*;
 import net.bibirclient.moduleSettings.settings.impl.complex.RotationSetting;
-import net.bibirclient.util.ChatUtil;
 import net.bibirclient.util.MapBuilder;
 import net.bibirclient.util.MathUtil;
 import net.bibirclient.util.rotUtil.RotationManager;
@@ -122,6 +121,7 @@ public class ReverseYaw extends ScaffoldMode {
         if (rot != null) {
             rotManager.removeRot(rot.id);
             rot = null;
+            BibirClient.INSTANCE.getHotbar().unsetSlot();
         }
     }
 
@@ -249,7 +249,14 @@ public class ReverseYaw extends ScaffoldMode {
         }
 
         if (mc.theWorld.getBlockState(ray.getBlockPos().offset(ray.sideHit)).getBlock() == Blocks.air) {
-            if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(), ray.getBlockPos(), ray.sideHit, ray.hitVec)) {
+            if (mc.playerController.onPlayerRightClick(
+                    mc.thePlayer,
+                    mc.theWorld,
+                    BibirClient.INSTANCE.getHotbar().getItem(),
+                    ray.getBlockPos(),
+                    ray.sideHit,
+                    ray.hitVec)
+            ) {
                 boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
 
                 if (swing[0]) {
@@ -290,7 +297,7 @@ public class ReverseYaw extends ScaffoldMode {
     }
 
     private boolean selectBlock() {
-        ItemStack heldItemStack = mc.thePlayer.getHeldItem();
+        ItemStack heldItemStack = BibirClient.INSTANCE.getHotbar().getItem();
         if (heldItemStack != null) {
             Item heldItem = heldItemStack.getItem();
             if (heldItem instanceof ItemBlock) {
@@ -307,7 +314,7 @@ public class ReverseYaw extends ScaffoldMode {
                 Item item = itemInSlot.getItem();
                 if (item instanceof ItemBlock) {
                     if (canBridgeWithItem(item)) {
-                        mc.thePlayer.inventory.setCurrentItem(item, i, false, false);
+                        BibirClient.INSTANCE.getHotbar().setSlot(i);
                         return true;
                     }
                 }

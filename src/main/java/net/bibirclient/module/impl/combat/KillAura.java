@@ -74,6 +74,7 @@ public class KillAura extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
+        get("aimPoint", AimPointSetting.class).generateNoiseLayers();
     }
 
     @Override

@@ -15,8 +15,8 @@ public class PerlinNoiseSetting extends CategorySetting {
     public PerlinNoiseSetting(String name) {
         super(name, new MapBuilder.LinkedHashMapBuilder<String, Setting>()
                 .add("enable", new BooleanSetting("enable", false))
-                .add("adder", new FloatSetting("adder", 0.5f, 0, 1))
-                .add("multiplier", new FloatSetting("multiplier", 1, 0, 2))
+                .add("adder", new FloatSetting("adder", 0.5f, 0, 6))
+                .add("multiplier", new FloatSetting("multiplier", 1, 0, 5))
                 .add("noiseSpeed", new FloatSetting("noise speed", 3, 0, 20))
                 .getMap()
         );

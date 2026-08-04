@@ -79,7 +79,6 @@ public class AutoTool extends Module {
         }
 
         if (bestSlot != -1) {
-            ChatUtil.addChatMessage("" + bestSlot, false);
             BibirClient.INSTANCE.getHotbar().setSlot(bestSlot);
         }
     }

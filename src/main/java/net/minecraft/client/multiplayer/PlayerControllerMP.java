@@ -224,7 +224,7 @@ public class PlayerControllerMP
             if (!this.mc.thePlayer.isAllowEdit())
             {
                 Block block = this.mc.theWorld.getBlockState(loc).getBlock();
-                ItemStack itemstack = this.mc.thePlayer.getCurrentEquippedItem();
+                ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
 
                 if (itemstack == null)
                 {
@@ -292,7 +292,7 @@ public class PlayerControllerMP
                 {
                     this.isHittingBlock = true;
                     this.currentBlock = loc;
-                    this.currentItemHittingBlock = this.mc.thePlayer.getHeldItem();
+                    this.currentItemHittingBlock = BibirClient.INSTANCE.getHotbar().getItem();
                     this.curBlockDamageMP = 0.0F;
                     this.stepSoundTickCounter = 0.0F;
                     this.mc.theWorld.sendBlockBreakProgress(this.mc.thePlayer.getEntityId(), this.currentBlock, (int)(this.curBlockDamageMP * 10.0F) - 1);
@@ -423,7 +423,7 @@ public class PlayerControllerMP
 
     private boolean isHittingPosition(BlockPos pos)
     {
-        ItemStack itemstack = this.mc.thePlayer.getHeldItem();
+        ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
         boolean flag = this.currentItemHittingBlock == null && itemstack == null;
 
         if (this.currentItemHittingBlock != null && itemstack != null)

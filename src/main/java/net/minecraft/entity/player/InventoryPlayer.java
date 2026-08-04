@@ -1,6 +1,8 @@
 package net.minecraft.entity.player;
 
 import java.util.concurrent.Callable;
+
+import net.bibirclient.BibirClient;
 import net.minecraft.block.Block;
 import net.minecraft.crash.CrashReport;
 import net.minecraft.crash.CrashReportCategory;
@@ -553,14 +555,10 @@ public class InventoryPlayer implements IInventory
 
     public float getStrVsBlock(Block blockIn)
     {
-        float f = 1.0F;
+        ItemStack i = BibirClient.INSTANCE.getHotbar().getItem();
+        if (i == null) return 1;
 
-        if (this.mainInventory[this.currentItem] != null)
-        {
-            f *= this.mainInventory[this.currentItem].getStrVsBlock(blockIn);
-        }
-
-        return f;
+        return i.getStrVsBlock(blockIn);
     }
 
     /**
@@ -689,8 +687,8 @@ public class InventoryPlayer implements IInventory
         }
         else
         {
-            ItemStack itemstack = this.getStackInSlot(this.currentItem);
-            return itemstack != null ? itemstack.canHarvestBlock(blockIn) : false;
+            ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
+            return itemstack != null && itemstack.canHarvestBlock(blockIn);
         }
     }
 

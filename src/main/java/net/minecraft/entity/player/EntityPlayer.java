@@ -940,7 +940,7 @@ public abstract class EntityPlayer extends EntityLivingBase
         if (f > 1.0F)
         {
             int i = EnchantmentHelper.getEfficiencyModifier(this);
-            ItemStack itemstack = this.inventory.getCurrentItem();
+            ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
 
             if (i > 0 && itemstack != null)
             {

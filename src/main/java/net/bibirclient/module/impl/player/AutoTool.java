@@ -2,6 +2,7 @@ package net.bibirclient.module.impl.player;
 
 import me.zero.alpine.listener.Subscribe;
 import net.bibirclient.BibirClient;
+import net.bibirclient.BibirVariables;
 import net.bibirclient.event.impl.EventPacket;
 import net.bibirclient.module.Category;
 import net.bibirclient.module.Module;
@@ -60,6 +61,7 @@ public class AutoTool extends Module {
         Block b = mc.theWorld.getBlockState(pos).getBlock();
         if (b == Blocks.air) return;
         if (b == Blocks.bedrock) return;
+        if (BibirVariables.phasing) return;
 
         float bestEffeciency = -1;
         int bestSlot = -1;

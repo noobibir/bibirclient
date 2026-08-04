@@ -265,8 +265,9 @@ public class ReverseYaw extends ScaffoldMode {
                 if (swing[1]) {
                     mc.thePlayer.sendQueue.addToSendQueue(new C0APacketAnimation());
                 }
-                if (mc.thePlayer.getHeldItem().stackSize <= 0) {
-                    mc.thePlayer.destroyCurrentEquippedItem();
+                ItemStack item = BibirClient.INSTANCE.getHotbar().getItem();
+                if (item != null && item.stackSize <= 0) {
+                    mc.thePlayer.inventory.setInventorySlotContents(BibirClient.INSTANCE.getHotbar().getSlot(), null);
                 }
                 blocksPlaced++;
             }

@@ -15,6 +15,8 @@ import me.zero.alpine.event.EventPhase;
 import net.bibirclient.BibirVariables;
 import net.bibirclient.module.impl.visual.FreeCam;
 import net.bibirclient.util.ChatUtil;
+import net.bibirclient.util.MathUtil;
+import net.bibirclient.util.rotUtil.rotTypes.RotationBase;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBed;
 import net.minecraft.block.material.Material;
@@ -473,9 +475,17 @@ public class EntityRenderer implements IResourceManagerReloadListener
             this.mc.mcProfiler.startSection("pick");
             this.mc.pointedEntity = null;
             double d0 = this.mc.playerController.getBlockReachDistance();
-            this.mc.objectMouseOver = entity.rayTrace(d0, partialTicks);
-            double d1 = d0;
             Vec3 vec3 = entity.getPositionEyes(partialTicks);
+            Vec3 vec31;
+            RotationBase rot = BibirClient.INSTANCE.getRotationManager().getCurrentRot();
+            if (rot == null) {
+                vec31 = entity.getLook(partialTicks);
+            } else {
+                vec31 = MathUtil.angles2vec(rot.getCurrentYaw(), rot.getCurrentPitch());
+            }
+            Vec3 vec32 = vec3.addVector(vec31.xCoord * d0, vec31.yCoord * d0, vec31.zCoord * d0);
+            this.mc.objectMouseOver = mc.theWorld.rayTraceBlocks(vec3, vec32, false, false, true);
+            double d1 = d0;
             boolean flag = false;
 
             if (this.mc.playerController.extendedReach())
@@ -493,18 +503,12 @@ public class EntityRenderer implements IResourceManagerReloadListener
                 d1 = this.mc.objectMouseOver.hitVec.distanceTo(vec3);
             }
 
-            Vec3 vec31 = entity.getLook(partialTicks);
-            Vec3 vec32 = vec3.addVector(vec31.xCoord * d0, vec31.yCoord * d0, vec31.zCoord * d0);
             this.pointedEntity = null;
             Vec3 vec33 = null;
             float f = 1.0F;
-            List<Entity> list = this.mc.theWorld.getEntitiesInAABBexcluding(entity, entity.getEntityBoundingBox().addCoord(vec31.xCoord * d0, vec31.yCoord * d0, vec31.zCoord * d0).expand((double)f, (double)f, (double)f), Predicates.and(EntitySelectors.NOT_SPECTATING, new Predicate<Entity>()
-            {
-                public boolean apply(Entity p_apply_1_)
-                {
-                    return p_apply_1_.canBeCollidedWith();
-                }
-            }));
+            List<Entity> list = this.mc.theWorld.getEntitiesInAABBexcluding(entity, entity.getEntityBoundingBox()
+                    .addCoord(vec31.xCoord * d0, vec31.yCoord * d0, vec31.zCoord * d0)
+                    .expand((double)f, (double)f, (double)f), Predicates.and(EntitySelectors.NOT_SPECTATING, Entity::canBeCollidedWith));
             double d2 = d1;
 
             for (int j = 0; j < list.size(); ++j)

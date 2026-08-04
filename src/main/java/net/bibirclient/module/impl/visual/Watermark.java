@@ -60,10 +60,12 @@ public class Watermark extends Module {
         switch (mode) {
             case "bivir":
                 mc.getTextureManager().bindTexture(bivirImage);
+                GlStateManager.color(1, 1, 1, 1);
                 Gui.drawModalRectWithCustomSizedTexture(posX, posY, 0, 0, 128, 128, 128, 128);
                 break;
             case "kingivir":
                 mc.getTextureManager().bindTexture(kingivirImage);
+                GlStateManager.color(1, 1, 1, 1);
                 Gui.drawModalRectWithCustomSizedTexture(posX, posY, 0, 0, 128, 128, 128, 128);
                 break;
             case "text":

@@ -7,6 +7,7 @@ import net.bibirclient.event.impl.PostClientInit;
 import net.bibirclient.moduleSettings.settings.Setting;
 import net.bibirclient.moduleSettings.settings.impl.basic.CategorySetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
+import net.bibirclient.moduleSettings.settings.impl.complex.ColorSetting;
 import net.bibirclient.ui.customFont.CustomFont;
 import net.bibirclient.event.impl.Event2D;
 import net.bibirclient.module.Category;
@@ -28,22 +29,14 @@ public class ClickGUI extends Module {
     private ClickGUIScreen screen;
     public int color1 = MathUtil.RGBA2Int(207, 159, 255, 255);
     public int color2 = MathUtil.RGBA2Int(218, 112, 214, 255);
+    public int background = MathUtil.RGBA2Int(30, 30, 30, 255);
 
     public ClickGUI() {
         setKey(Keyboard.KEY_RSHIFT);
 
-        settings.addSetting("color1", new CategorySetting("first client color", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
-                .add("colorR", new IntSetting("color r", 207, 0, 255))
-                .add("colorG", new IntSetting("color g", 159, 0, 255))
-                .add("colorB", new IntSetting("color b", 255, 0, 255))
-                .getMap())
-        );
-        settings.addSetting("color2", new CategorySetting("second client color", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
-                .add("colorR", new IntSetting("color r", 218, 0, 255))
-                .add("colorG", new IntSetting("color g", 112, 0, 255))
-                .add("colorB", new IntSetting("color b", 214, 0, 255))
-                .getMap())
-        );
+        settings.addSetting("color1", new ColorSetting("first client color", color1));
+        settings.addSetting("color2", new ColorSetting("second client color", color2));
+        settings.addSetting("background", new ColorSetting("background color", background));
     }
 
     public void createScreen() {
@@ -51,27 +44,14 @@ public class ClickGUI extends Module {
     }
 
     private void updColors() {
-        CategorySetting color1s = get("color1", CategorySetting.class);
-        CategorySetting color2s = get("color2", CategorySetting.class);
-        int color1r = ((IntSetting) color1s.get().get("colorR")).getValue();
-        int color1g = ((IntSetting) color1s.get().get("colorG")).getValue();
-        int color1b = ((IntSetting) color1s.get().get("colorB")).getValue();
-        int color2r = ((IntSetting) color2s.get().get("colorR")).getValue();
-        int color2g = ((IntSetting) color2s.get().get("colorG")).getValue();
-        int color2b = ((IntSetting) color2s.get().get("colorB")).getValue();
-        color1 = MathUtil.RGBA2Int(color1r, color1g, color1b, 255);
-        color2 = MathUtil.RGBA2Int(color2r, color2g, color2b, 255);
+        color1 = get("color1", ColorSetting.class).getColor();
+        color2 = get("color2", ColorSetting.class).getColor();
+        background = get("background", ColorSetting.class).getColor();
     }
 
     @Override
-    public void mouseClicked(int mouseX, int mouseY) {
-        super.mouseClicked(mouseX, mouseY);
-        updColors();
-    }
-
-    @Override
-    public void mouseReleased(int mouseX, int mouseY) {
-        super.mouseReleased(mouseX, mouseY);
+    public void onSettingChanged() {
+        super.onSettingChanged();
         updColors();
     }
 

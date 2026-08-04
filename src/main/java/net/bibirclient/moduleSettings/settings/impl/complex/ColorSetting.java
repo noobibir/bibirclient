@@ -17,6 +17,14 @@ public class ColorSetting extends CategorySetting {
         );
     }
 
+    public ColorSetting(String name, int color) {
+        this(name);
+        ((IntSetting) get().get("r")).setValue(color >> 16 & 255);
+        ((IntSetting) get().get("g")).setValue(color >> 8 & 255);
+        ((IntSetting) get().get("b")).setValue(color & 255);
+        ((IntSetting) get().get("a")).setValue(color >> 24 & 255);
+    }
+
     public int getColor() {
         return MathUtil.RGBA2Int(
                 ((IntSetting) get().get("r")).getValue(),

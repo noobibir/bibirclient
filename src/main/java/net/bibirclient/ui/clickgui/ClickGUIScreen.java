@@ -66,7 +66,7 @@ public class ClickGUIScreen extends GuiScreen {
         GL11.glPushMatrix();
         GL11.glScalef(scale, scale, scale);
         Render2d.rectWithSmoothCorners2(this.posX, this.posY, screenSizeX, screenSizeY, 5, 5,
-                MathUtil.RGBA2Int(30, 30, 30, 255), true);
+                clickGUI.background, true);
         float catSpacing = (screenSizeX - 20 - font.getStringWidth(categories[categories.length - 1].name())) / (categories.length - 1);
         for (int i = 0; i < categories.length; i++) {
             Category cat = categories[i];

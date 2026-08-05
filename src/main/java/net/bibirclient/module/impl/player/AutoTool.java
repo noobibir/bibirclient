@@ -53,6 +53,7 @@ public class AutoTool extends Module {
         BibirClient.INSTANCE.getHotbar().unsetSlot();
         if (get("noDelay", BooleanSetting.class).getValue()) {
             mc.leftClickCounter = 0;
+            mc.playerController.blockHitDelay = 0;
         }
     }
 

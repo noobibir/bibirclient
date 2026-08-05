@@ -6,6 +6,7 @@ import net.bibirclient.BibirClient;
 import net.bibirclient.event.impl.PostClientInit;
 import net.bibirclient.moduleSettings.settings.Setting;
 import net.bibirclient.moduleSettings.settings.impl.basic.CategorySetting;
+import net.bibirclient.moduleSettings.settings.impl.basic.FloatSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
 import net.bibirclient.moduleSettings.settings.impl.complex.ColorSetting;
 import net.bibirclient.ui.customFont.CustomFont;
@@ -37,6 +38,7 @@ public class ClickGUI extends Module {
         settings.addSetting("color1", new ColorSetting("first client color", color1));
         settings.addSetting("color2", new ColorSetting("second client color", color2));
         settings.addSetting("background", new ColorSetting("background color", background));
+        settings.addSetting("scrollSpeed", new FloatSetting("scroll speed", 5, 0, 20));
     }
 
     public void createScreen() {
@@ -67,5 +69,8 @@ public class ClickGUI extends Module {
     }
     public CustomFont getFont() {
         return font;
+    }
+    public float getScrollSpeed() {
+        return get("scrollSpeed", FloatSetting.class).getValue();
     }
 }

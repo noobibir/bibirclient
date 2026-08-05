@@ -26,7 +26,7 @@ public class ClickGUIScreen extends GuiScreen {
     private float scale = 0.5f;
     private float posX;
     private float posY;
-    private int scroll;
+    private float scroll;
 
     public ClickGUIScreen(CustomFont font, ClickGUI clickGUI) {
         this.font = font;
@@ -170,11 +170,12 @@ public class ClickGUIScreen extends GuiScreen {
             return;
         }
         int dwheel = Mouse.getDWheel();
+        float scrollSpeed = clickGUI.getScrollSpeed();
         if (dwheel > 0 && scroll > 0) {
-            scroll -= 10;
+            scroll -= scrollSpeed;
         }
         else if (dwheel < 0) {
-            scroll += 10;
+            scroll += scrollSpeed;
         }
 
         float y = posY + 20 + font.getHeight();

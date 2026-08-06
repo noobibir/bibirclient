@@ -6,9 +6,6 @@ import me.zero.alpine.listener.Subscribe;
 import me.zero.alpine.listener.Subscriber;
 import net.bibirclient.BibirClient;
 import net.bibirclient.event.impl.EventTick;
-import net.bibirclient.moduleSettings.settings.impl.complex.ItemTransform;
-
-import java.util.ArrayList;
 
 public class AnimationManager implements Subscriber {
     public boolean noEquipReset = true;
@@ -16,6 +13,7 @@ public class AnimationManager implements Subscriber {
     public boolean isEnabled = true;
     public boolean fakeBlock = false;
     public AnimationFrame defTransform;
+    public AnimationFrame blockTransform;
     public Animation selectedAnim;
 
     public AnimationManager() {

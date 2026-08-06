@@ -277,8 +277,30 @@ public class ItemRenderer
      * @param equipProgress The progress of the animation to equip (raise from out of frame) while switching held items.
      * @param swingProgress The progress of the arm swing animation.
      */
-    private void transformFirstPersonItem(float equipProgress, float swingProgress)
+    private void transformFirstPersonItem(float equipProgress, float swingProgress, boolean blockTransform)
     {
+        AnimationManager animManager = BibirClient.INSTANCE.getAnimManager();
+        float posX, posY, posZ, rotX, rotY, rotZ;
+        if (blockTransform) {
+            posX = animManager.blockTransform.getPosX();
+            posY = animManager.blockTransform.getPosY();
+            posZ = animManager.blockTransform.getPosZ();
+            rotX = animManager.blockTransform.getRotX();
+            rotY = animManager.blockTransform.getRotY();
+            rotZ = animManager.blockTransform.getRotZ();
+        } else {
+            posX = animManager.defTransform.getPosX();
+            posY = animManager.defTransform.getPosY();
+            posZ = animManager.defTransform.getPosZ();
+            rotX = animManager.defTransform.getRotX();
+            rotY = animManager.defTransform.getRotY();
+            rotZ = animManager.defTransform.getRotZ();
+        }
+        GlStateManager.translate(posX, posY, posZ);
+        GlStateManager.rotate(rotX, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(rotY, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(rotZ, 0.0F, 0.0F, 1.0F);
+
         GlStateManager.translate(0.56F, -0.52F, -0.71999997F);
         GlStateManager.translate(0.0F, equipProgress * -0.6F, 0.0F);
         GlStateManager.rotate(45.0F, 0.0F, 1.0F, 0.0F);
@@ -288,18 +310,6 @@ public class ItemRenderer
         GlStateManager.rotate(f1 * -20.0F, 0.0F, 0.0F, 1.0F);
         GlStateManager.rotate(f1 * -80.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.scale(0.4F, 0.4F, 0.4F);
-
-        AnimationManager animManager = BibirClient.INSTANCE.getAnimManager();
-        float posX = animManager.defTransform.getPosX();
-        float posY = animManager.defTransform.getPosY();
-        float posZ = animManager.defTransform.getPosZ();
-        float rotX = animManager.defTransform.getRotX();
-        float rotY = animManager.defTransform.getRotY();
-        float rotZ = animManager.defTransform.getRotZ();
-        GlStateManager.translate(posX, posY, posZ);
-        GlStateManager.rotate(rotX, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotate(rotY, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(rotZ, 0.0F, 0.0F, 1.0F);
     }
 
     private void animBow(float partialTicks, AbstractClientPlayer clientPlayer)
@@ -374,42 +384,43 @@ public class ItemRenderer
                     switch (enumaction)
                     {
                         case NONE:
-                            this.transformFirstPersonItem(f, 0.0F);
+                            this.transformFirstPersonItem(f, 0.0F, false);
                             break;
 
                         case EAT:
                         case DRINK:
                             this.animEat(abstractclientplayer, partialTicks);
-                            this.transformFirstPersonItem(f, f1);
+                            this.transformFirstPersonItem(f, f1, false);
                             break;
 
                         case BLOCK:
                             if (animManager.isEnabled && animManager.selectedAnim != null && f1 != 0) {
-                                this.transformFirstPersonItem(f, 0);
+                                this.transformFirstPersonItem(f, 0, true);
                                 animManager.selectedAnim.transform(partialTicks, true);
                             } else {
-                                this.transformFirstPersonItem(f, f1);
+                                this.transformFirstPersonItem(f, f1, true);
                                 this.animBlocking();
                             }
                             break;
 
                         case BOW:
-                            this.transformFirstPersonItem(f, 0.0F);
+                            this.transformFirstPersonItem(f, 0.0F, false);
                             this.animBow(partialTicks, abstractclientplayer);
                     }
                 }
-                else if (animManager.fakeBlock && animManager.isEnabled && animManager.selectedAnim != null) {
-                    this.transformFirstPersonItem(f, 0);
-                    animManager.selectedAnim.transform(partialTicks, f1 != 0);
-                }
                 else if (animManager.fakeBlock) {
-                    this.transformFirstPersonItem(f, f1);
-                    this.animBlocking();
+                    if (animManager.isEnabled && animManager.selectedAnim != null) {
+                        this.transformFirstPersonItem(f, 0, true);
+                        animManager.selectedAnim.transform(partialTicks, f1 != 0);
+                    } else {
+                        this.transformFirstPersonItem(f, f1, true);
+                        this.animBlocking();
+                    }
                 }
                 else
                 {
                     this.animSwing(f1);
-                    this.transformFirstPersonItem(f, f1);
+                    this.transformFirstPersonItem(f, f1, false);
                 }
 
                 this.renderItem(abstractclientplayer, this.itemToRender, ItemCameraTransforms.TransformType.FIRST_PERSON);

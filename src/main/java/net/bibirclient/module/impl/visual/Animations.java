@@ -13,7 +13,6 @@ import net.bibirclient.moduleSettings.settings.impl.complex.ListSetting;
 import net.bibirclient.moduleSettings.settings.impl.complex.ItemTransform;
 import net.bibirclient.ui.animations.Animation;
 import net.bibirclient.ui.animations.AnimationManager;
-import net.bibirclient.util.ChatUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.network.Packet;
@@ -33,6 +32,7 @@ public class Animations extends Module {
         settings.addSetting("forceEquipOnHit", new BooleanSetting("force equip reset on hit", false));
         settings.addSetting("noSwing", new BooleanSetting("no swing", false));
         settings.addSetting("defTransform", new ItemTransform("default transform"));
+        settings.addSetting("blockTransform", new ItemTransform("blocking transform"));
         settings.addSetting("customAnim", new BooleanSetting("use custom animation", false));
         settings.addSetting("animSpeed", new FloatSetting("speed", 10, 0, 20));
         settings.addSetting("frames", new ListSetting("frames", ItemTransform.class, new Object[]{ "transform" }));
@@ -45,6 +45,7 @@ public class Animations extends Module {
         am.selectedAnim = getAnim();
         am.noSwing = get("noSwing", BooleanSetting.class).getValue();
         am.defTransform = get("defTransform", ItemTransform.class).getAnimFrame();
+        am.blockTransform = get("blockTransform", ItemTransform.class).getAnimFrame();
         am.noEquipReset = get("noEquip", BooleanSetting.class).getValue();
     }
 
@@ -66,6 +67,7 @@ public class Animations extends Module {
         super.onEnable();
         AnimationManager am = BibirClient.INSTANCE.getAnimManager();
         am.isEnabled = true;
+        onSettingChanged();
     }
 
     @Override

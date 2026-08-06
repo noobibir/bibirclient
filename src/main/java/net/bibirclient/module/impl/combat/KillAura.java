@@ -206,7 +206,7 @@ public class KillAura extends Module {
         Vec3 lookVec = MathUtil.angles2vec(yaw, pitch);
 
         if (!doRaycast || raytrace(mc.thePlayer.getPositionEyes(1), lookVec, thruWalls, attackRange)) {
-            boolean swingPre = get("attackOrderFix", BooleanSetting.class).getValue();
+            boolean swingPre = !get("attackOrderFix", BooleanSetting.class).getValue();
 
             if (swingPre) {
                 mc.thePlayer.swingItem();

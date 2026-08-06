@@ -9,6 +9,7 @@ import net.bibirclient.event.impl.EventTick;
 import net.bibirclient.module.Category;
 import net.bibirclient.module.Module;
 import net.bibirclient.module.ModuleInfo;
+import net.bibirclient.moduleSettings.settings.impl.basic.BooleanSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.FloatRangeSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntRangeSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
@@ -35,6 +36,7 @@ public class TickBase extends Module {
         settings.addSetting("ticks", new IntRangeSetting("ticks", 2, 3, 0, 20));
         settings.addSetting("range", new FloatRangeSetting("range to start", 3, 3.5f, 0, 10));
         settings.addSetting("pause", new IntSetting("pause", 1, 0, 5));
+        settings.addSetting("smart", new BooleanSetting("smart", true));
     }
 
     @Override
@@ -66,6 +68,18 @@ public class TickBase extends Module {
         return distance <= maxDist && distance >= minDist;
     }
 
+    private boolean isGettingCloser() {
+        double dx1 = target.posX - this.mc.thePlayer.posX;
+        double dy1 = target.posY - this.mc.thePlayer.posY;
+        double dz1 = target.posZ - this.mc.thePlayer.posZ;
+        double d1 = Math.sqrt(dx1 * dx1 + dy1 * dy1 + dz1 * dz1);
+        double dx2 = target.posX - this.mc.thePlayer.prevPosX;
+        double dy2 = target.posY - this.mc.thePlayer.prevPosY;
+        double dz2 = target.posZ - this.mc.thePlayer.prevPosZ;
+        double d2 = Math.sqrt(dx2 * dx2 + dy2 * dy2 + dz2 * dz2);
+        return d1 < d2;
+    }
+
     @Subscribe(priority = EventPriority.HIGHEST)
     public void onUpdate (EventTick e) {
         if (e.getPhase() != EventPhase.PRE) {
@@ -76,7 +90,8 @@ public class TickBase extends Module {
             cooldown--;
         }
         else {
-            if (isInRange() && !skipTicks && !pause) {
+            boolean smart = get("smart", BooleanSetting.class).getValue();
+            if (isInRange() && !skipTicks && !pause && (isGettingCloser() || !smart)) {
                 start();
             }
         }

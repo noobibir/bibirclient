@@ -54,6 +54,7 @@ public class KillAura extends Module {
         settings.addSetting("scanRange", new FloatRangeSetting("scan range", 5, 6, 0, 10));
         settings.addSetting("keepSprint", new BooleanSetting("keep sprint", false));
         settings.addSetting("inv", new BooleanSetting("attack in inventory", false));
+        settings.addSetting("attackOrderFix", new BooleanSetting("1.9 attack order fix", false));
         settings.addSetting("targets", new MultiChoiceSetting("targets",
                 new String[] {"players", "mobs", "animals"}, new boolean[] {true, false, false}));
         settings.addSetting("targetPriority", new ChoiceSetting("priority mode",
@@ -205,8 +206,15 @@ public class KillAura extends Module {
         Vec3 lookVec = MathUtil.angles2vec(yaw, pitch);
 
         if (!doRaycast || raytrace(mc.thePlayer.getPositionEyes(1), lookVec, thruWalls, attackRange)) {
-            mc.thePlayer.swingItem();
+            boolean swingPre = get("attackOrderFix", BooleanSetting.class).getValue();
+
+            if (swingPre) {
+                mc.thePlayer.swingItem();
+            }
             mc.playerController.attackEntity(mc.thePlayer, target);
+            if (!swingPre) {
+                mc.thePlayer.swingItem();
+            }
             if (keepSprint) {
                 mc.thePlayer.setSprinting(true);
             }

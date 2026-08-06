@@ -30,7 +30,10 @@ import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
 import net.minecraft.network.play.client.C02PacketUseEntity;
+import net.minecraft.network.play.client.C08PacketPlayerBlockPlacement;
 import net.minecraft.util.*;
 import oshi.util.tuples.Pair;
 
@@ -63,7 +66,8 @@ public class KillAura extends Module {
         settings.addSetting("aimPoint", new AimPointSetting("aim point"));
         settings.addSetting("raycast", new BooleanSetting("ray cast", true));
         settings.addSetting("thruWalls", new BooleanSetting("raycast through walls", false));
-        settings.addSetting("fakeBlock", new BooleanSetting("fake blocking", true));
+        settings.addSetting("autoblock", new MultiChoiceSetting("autoblocking",
+                new String[] {"fake", "interact"}, new boolean[] {false, false}));
         settings.addSetting("esp", new ESPSetting("esp"));
         settings.addSetting("thud", new CategorySetting("target hud",
                 new MapBuilder.LinkedHashMapBuilder<String, Setting>()
@@ -212,6 +216,14 @@ public class KillAura extends Module {
                 mc.thePlayer.swingItem();
             }
             mc.playerController.attackEntity(mc.thePlayer, target);
+
+            boolean blocking = ((MultiChoiceSetting) settings.get().get("autoblock")).getValue()[1];
+
+            ItemStack itemStack = BibirClient.INSTANCE.getHotbar().getItem();
+            if (blocking && itemStack != null && itemStack.getItem() instanceof ItemSword) {
+                mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, itemStack);
+            }
+
             if (!swingPre) {
                 mc.thePlayer.swingItem();
             }
@@ -230,7 +242,7 @@ public class KillAura extends Module {
         ClickerSetting clicking = ((ClickerSetting) settings.get().get("clicking"));
         RotationSetting rotationSetting = (RotationSetting) settings.get().get("rotations");
         AimPointSetting aimPointSetting = (AimPointSetting) settings.get().get("aimPoint");
-        boolean fakeBlock = ((BooleanSetting) settings.get().get("fakeBlock")).getValue();
+        boolean[] blocking = ((MultiChoiceSetting) settings.get().get("autoblock")).getValue();
 
         if (target != null && (target.isDead)) {
             target = null;
@@ -316,7 +328,7 @@ public class KillAura extends Module {
             }
             // rotate
             else {
-                if (fakeBlock) {
+                if (blocking[0]) {
                     animManager.fakeBlock = true;
                 }
 

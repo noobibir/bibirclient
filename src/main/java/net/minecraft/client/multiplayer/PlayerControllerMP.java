@@ -543,11 +543,11 @@ public class PlayerControllerMP
 
             if (itemstack != itemStackIn || itemstack != null && itemstack.stackSize != i)
             {
-                playerIn.inventory.mainInventory[playerIn.inventory.currentItem] = itemstack;
+                playerIn.inventory.mainInventory[BibirClient.INSTANCE.getHotbar().getSlot()] = itemstack;
 
                 if (itemstack.stackSize == 0)
                 {
-                    playerIn.inventory.mainInventory[playerIn.inventory.currentItem] = null;
+                    playerIn.inventory.mainInventory[BibirClient.INSTANCE.getHotbar().getSlot()] = null;
                 }
 
                 return true;

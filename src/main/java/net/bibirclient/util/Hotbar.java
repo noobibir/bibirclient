@@ -8,6 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.client.C09PacketHeldItemChange;
+import net.minecraft.network.play.server.S09PacketHeldItemChange;
+import net.minecraft.network.play.server.S2FPacketSetSlot;
 
 public class Hotbar implements Subscriber {
     private int serverSlot = -1;
@@ -39,6 +41,13 @@ public class Hotbar implements Subscriber {
             return mc.thePlayer.getHeldItem();
         } else {
             return mc.thePlayer.inventory.getStackInSlot(serverSlot);
+        }
+    }
+
+    @Subscribe
+    public void onPacket(EventPacket e) {
+        if (e.getPacket() instanceof S09PacketHeldItemChange) {
+            serverSlot = -1;
         }
     }
 }

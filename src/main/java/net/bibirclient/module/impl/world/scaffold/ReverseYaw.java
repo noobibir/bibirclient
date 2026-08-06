@@ -167,6 +167,7 @@ public class ReverseYaw extends ScaffoldMode {
 
             boolean canScaffold = selectBlock();
             if (!canScaffold) {
+                BibirClient.INSTANCE.getHotbar().unsetSlot();
                 return;
             }
 

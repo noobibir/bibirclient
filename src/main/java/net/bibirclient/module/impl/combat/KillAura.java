@@ -39,6 +39,7 @@ import oshi.util.tuples.Pair;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 @ModuleInfo(
@@ -66,8 +67,7 @@ public class KillAura extends Module {
         settings.addSetting("aimPoint", new AimPointSetting("aim point"));
         settings.addSetting("raycast", new BooleanSetting("ray cast", true));
         settings.addSetting("thruWalls", new BooleanSetting("raycast through walls", false));
-        settings.addSetting("autoblock", new MultiChoiceSetting("autoblocking",
-                new String[] {"fake", "interact"}, new boolean[] {false, false}));
+        settings.addSetting("autoblock", new AutoblockSetting("autoblock"));
         settings.addSetting("esp", new ESPSetting("esp"));
         settings.addSetting("thud", new CategorySetting("target hud",
                 new MapBuilder.LinkedHashMapBuilder<String, Setting>()
@@ -211,16 +211,21 @@ public class KillAura extends Module {
 
         if (!doRaycast || raytrace(mc.thePlayer.getPositionEyes(1), lookVec, thruWalls, attackRange)) {
             boolean swingPre = !get("attackOrderFix", BooleanSetting.class).getValue();
+            AutoblockSetting autoblock = get("autoblock", AutoblockSetting.class);
 
             if (swingPre) {
                 mc.thePlayer.swingItem();
             }
+            if (autoblock.doUnblock()) {
+                mc.playerController.onStoppedUsingItem(mc.thePlayer);
+            }
             mc.playerController.attackEntity(mc.thePlayer, target);
 
-            boolean blocking = ((MultiChoiceSetting) settings.get().get("autoblock")).getValue()[1];
-
             ItemStack itemStack = BibirClient.INSTANCE.getHotbar().getItem();
-            if (blocking && itemStack != null && itemStack.getItem() instanceof ItemSword) {
+            if (autoblock.isInteract() &&
+                    Math.random() < autoblock.getBlockChance() &&
+                    itemStack != null &&
+                    itemStack.getItem() instanceof ItemSword) {
                 mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, itemStack);
             }
 
@@ -242,7 +247,6 @@ public class KillAura extends Module {
         ClickerSetting clicking = ((ClickerSetting) settings.get().get("clicking"));
         RotationSetting rotationSetting = (RotationSetting) settings.get().get("rotations");
         AimPointSetting aimPointSetting = (AimPointSetting) settings.get().get("aimPoint");
-        boolean[] blocking = ((MultiChoiceSetting) settings.get().get("autoblock")).getValue();
 
         if (target != null && (target.isDead)) {
             target = null;
@@ -328,7 +332,7 @@ public class KillAura extends Module {
             }
             // rotate
             else {
-                if (blocking[0]) {
+                if (get("autoblock", AutoblockSetting.class).isFake()) {
                     animManager.fakeBlock = true;
                 }
 

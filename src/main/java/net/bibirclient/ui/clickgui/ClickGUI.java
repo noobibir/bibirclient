@@ -45,7 +45,7 @@ public class ClickGUI extends Module {
         screen = new ClickGUIScreen(font, this);
     }
 
-    private void updColors() {
+    public void updColors() {
         color1 = get("color1", ColorSetting.class).getColor();
         color2 = get("color2", ColorSetting.class).getColor();
         background = get("background", ColorSetting.class).getColor();

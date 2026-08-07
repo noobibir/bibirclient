@@ -63,6 +63,7 @@ public class ClickGUIScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        this.clickGUI.updColors();
         GL11.glPushMatrix();
         GL11.glScalef(scale, scale, scale);
         Render2d.rectWithSmoothCorners2(this.posX, this.posY, screenSizeX, screenSizeY, 5, 5,

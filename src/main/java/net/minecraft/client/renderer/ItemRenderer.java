@@ -419,7 +419,9 @@ public class ItemRenderer
                 }
                 else
                 {
-                    this.animSwing(f1);
+                    if (!animManager.oddSwing) {
+                        this.animSwing(f1);
+                    }
                     this.transformFirstPersonItem(f, f1, false);
                 }
 

@@ -29,7 +29,7 @@ import java.util.List;
 public class Animations extends Module {
     public Animations() {
         settings.addSetting("noEquip", new BooleanSetting("no equip reset", true));
-        settings.addSetting("forceEquipOnHit", new BooleanSetting("force equip reset on hit", false));
+        settings.addSetting("oddSwing", new BooleanSetting("odd swing", false));
         settings.addSetting("noSwing", new BooleanSetting("no swing", false));
         settings.addSetting("defTransform", new ItemTransform("default transform"));
         settings.addSetting("blockTransform", new ItemTransform("blocking transform"));
@@ -44,6 +44,7 @@ public class Animations extends Module {
         AnimationManager am = BibirClient.INSTANCE.getAnimManager();
         am.selectedAnim = getAnim();
         am.noSwing = get("noSwing", BooleanSetting.class).getValue();
+        am.oddSwing = get("oddSwing", BooleanSetting.class).getValue();
         am.defTransform = get("defTransform", ItemTransform.class).getAnimFrame();
         am.blockTransform = get("blockTransform", ItemTransform.class).getAnimFrame();
         am.noEquipReset = get("noEquip", BooleanSetting.class).getValue();
@@ -75,23 +76,5 @@ public class Animations extends Module {
         super.onDisable();
         AnimationManager am = BibirClient.INSTANCE.getAnimManager();
         am.isEnabled = false;
-    }
-
-    @Subscribe
-    public void onPacket(EventPacket e) {
-        Packet p = e.getPacket();
-
-        if (p instanceof C02PacketUseEntity) {
-            C02PacketUseEntity p1 = (C02PacketUseEntity) p;
-            if (p1.getAction() == C02PacketUseEntity.Action.ATTACK) {
-                Entity entity = p1.getEntityFromWorld(mc.theWorld);
-                if (entity instanceof EntityLivingBase &&
-                        ((EntityLivingBase) entity).hurtTime < 9 &&
-                        get("forceEquipOnHit", BooleanSetting.class).getValue()
-                ) {
-                    mc.entityRenderer.itemRenderer.resetEquippedProgress();
-                }
-            }
-        }
     }
 }

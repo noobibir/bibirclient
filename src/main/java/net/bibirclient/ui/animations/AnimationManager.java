@@ -12,6 +12,7 @@ public class AnimationManager implements Subscriber {
     public boolean noSwing = false;
     public boolean isEnabled = true;
     public boolean fakeBlock = false;
+    public boolean oddSwing = false;
     public AnimationFrame defTransform;
     public AnimationFrame blockTransform;
     public Animation selectedAnim;

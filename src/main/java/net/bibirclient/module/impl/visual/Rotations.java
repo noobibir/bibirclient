@@ -15,6 +15,7 @@ import net.bibirclient.module.ModuleInfo;
 import net.bibirclient.moduleSettings.settings.impl.basic.BooleanSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.FloatSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
+import net.bibirclient.moduleSettings.settings.impl.complex.ColorSetting;
 import net.bibirclient.util.MathUtil;
 import net.bibirclient.util.render.Render3d;
 import net.bibirclient.util.rotUtil.RotationManager;
@@ -38,12 +39,7 @@ public class Rotations extends Module {
     public Rotations () {
         settings.addSetting("aimPoint", new BooleanSetting("show aim point", true));
         settings.addSetting("aimPointSize", new FloatSetting("aim point size", 0.05f, 0f, 0.5f));
-
-        settings.addSetting("aimPointColorR", new IntSetting("aim point color-r", 255, 0, 255));
-        settings.addSetting("aimPointColorG", new IntSetting("aim point color-g", 255, 0, 255));
-        settings.addSetting("aimPointColorB", new IntSetting("aim point color-b", 255, 0, 255));
-        settings.addSetting("aimPointColorA", new IntSetting("aim point color-a", 255, 0, 255));
-
+        settings.addSetting("aimPointColor", new ColorSetting("aim point color"));
         settings.addSetting("f5", new BooleanSetting("rotate head in f5", true));
 
         BibirClient.BUS.subscribe(this);
@@ -124,10 +120,11 @@ public class Rotations extends Module {
             Vec3 rotVec = MathUtil.lerp(partialTicks, prevAimPos, aimPos);
 
             float aimPointSize = ((FloatSetting) settings.get().get("aimPointSize")).getValue();
-            float r = ((IntSetting) settings.get().get("aimPointColorR")).getValue() / 255.0f;
-            float g = ((IntSetting) settings.get().get("aimPointColorG")).getValue() / 255.0f;
-            float b = ((IntSetting) settings.get().get("aimPointColorB")).getValue() / 255.0f;
-            float a = ((IntSetting) settings.get().get("aimPointColorA")).getValue() / 255.0f;
+            int color = get("aimPointColor", ColorSetting.class).getColor();
+            int r = (color >> 16 & 255);
+            int g = (color >> 8 & 255);
+            int b = (color & 255);
+            int a = (color >> 24 & 255);
 
             AxisAlignedBB aabb = new AxisAlignedBB(
                     rotVec.xCoord - mc.getRenderManager().getRenderPosX() - aimPointSize / 2,
@@ -146,7 +143,7 @@ public class Rotations extends Module {
             GlStateManager.disableTexture2D();
             GlStateManager.disableDepth();
 
-            GlStateManager.color(r, g, b, a);
+            GlStateManager.color(r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f);
             Render3d.drawBoundingBox(aabb);
 
             GlStateManager.enableDepth();

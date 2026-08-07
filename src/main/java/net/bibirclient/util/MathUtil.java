@@ -32,6 +32,30 @@ public class MathUtil {
         return rgba;
     }
 
+    public static int[] HSV2RGB(float h, float s, float v) {
+        float r = 0, g = 0, b = 0;
+
+        int i = (int) Math.floor(h * 6);
+        float f = h * 6 - i;
+        float p = v * (1 - s);
+        float q = v * (1 - f * s);
+        float t = v * (1 - (1 - f) * s);
+        switch (i % 6) {
+            case 0: r = v; g = t; b = p; break;
+            case 1: r = q; g = v; b = p; break;
+            case 2: r = p; g = v; b = t; break;
+            case 3: r = p; g = q; b = v; break;
+            case 4: r = t; g = p; b = v; break;
+            case 5: r = v; g = p; b = q; break;
+        }
+
+        return new int[] {
+                (int) (r * 255),
+                (int) (g * 255),
+                (int) (b * 255)
+        };
+    }
+
     public static float fixGCD(float angle, float mouseSensitivity) {
         float f = mouseSensitivity * 0.6F + 0.2F;
         float gcd = f * f * f * 8.0F;

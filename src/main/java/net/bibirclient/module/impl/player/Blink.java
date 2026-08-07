@@ -186,13 +186,13 @@ public class Blink extends Module {
             esp.renderESP(startPos, e.getPartialTicks());
         }
         if (get("trail", BooleanSetting.class).getValue()) {
-            ColorSetting trailColor = get("trailColor", ColorSetting.class);
-            GlStateManager.color(
-                    trailColor.getR() / 255.0f,
-                    trailColor.getG() / 255.0f,
-                    trailColor.getB() / 255.0f,
-                    trailColor.getA() / 255.0f
-            );
+            int trailColor = get("trailColor", ColorSetting.class).getColor();
+            int r = (trailColor >> 16 & 255);
+            int g = (trailColor >> 8 & 255);
+            int b = (trailColor & 255);
+            int a = (trailColor >> 24 & 255);
+
+            GlStateManager.color(r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f);
             GlStateManager.disableDepth();
             ESPRender.lines(trail, 3);
             GlStateManager.enableDepth();

@@ -65,13 +65,12 @@ public class ESPSetting extends CategorySetting {
             return;
         }
 
-        ColorSetting color = (ColorSetting) get().get("color");
-        GlStateManager.color(
-                color.getR() / 255.0f,
-                color.getG() / 255.0f,
-                color.getB() / 255.0f,
-                color.getA() / 255.0f
-        );
+        int color = ((ColorSetting) get().get("color")).getColor();
+        int r = (color >> 16 & 255);
+        int g = (color >> 8 & 255);
+        int b = (color & 255);
+        int a = (color >> 24 & 255);
+        GlStateManager.color(r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f);
 
         boolean fullBox = mode.equals("full-box");
         boolean boxEdges = mode.equals("box-edges");

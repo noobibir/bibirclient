@@ -127,13 +127,12 @@ public class ESPModule extends Module {
         float sizeY = ((FloatSetting) settings.get().get("sizeY")).getValue();
         float sizeZ = ((FloatSetting) settings.get().get("sizeZ")).getValue();
         float lineWidth = ((FloatSetting) settings.get().get("lineWidth")).getValue();
-        ColorSetting trailColor = get("color", ColorSetting.class);
-        GlStateManager.color(
-                trailColor.getR() / 255.0f,
-                trailColor.getG() / 255.0f,
-                trailColor.getB() / 255.0f,
-                trailColor.getA() / 255.0f
-        );
+        int color = get("color", ColorSetting.class).getColor();
+        int r = (color >> 16 & 255);
+        int g = (color >> 8 & 255);
+        int b = (color & 255);
+        int a = (color >> 24 & 255);
+        GlStateManager.color(r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f);
         boolean useHitbox = ((BooleanSetting) settings.get().get("useHitbox")).getValue();
 
         float pt = e.getPartialTicks();

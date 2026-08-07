@@ -332,7 +332,8 @@ public class KillAura extends Module {
             }
             // rotate
             else {
-                if (get("autoblock", AutoblockSetting.class).isFake()) {
+                AutoblockSetting autoblock = get("autoblock", AutoblockSetting.class);
+                if (autoblock.isFake() && targetDistance < autoblock.getBlockRange()) {
                     animManager.fakeBlock = true;
                 }
 

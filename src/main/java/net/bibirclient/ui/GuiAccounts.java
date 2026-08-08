@@ -259,7 +259,7 @@ public class GuiAccounts extends GuiScreen {
 
         if (mouseButton == 0) {
             for (int i = 0; i < accounts.size(); i++) {
-                if (mouseX >= 111 && mouseX <= 250 && mouseY >= i * 32 + 5 && mouseY <= i * 32 + 37) {
+                if (mouseX >= 111 && mouseX <= 250 && mouseY >= i * 32 + 20 && mouseY <= i * 32 + 52) {
                     accInd = i;
                     return;
                 }

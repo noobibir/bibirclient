@@ -22,10 +22,11 @@ public class Fly extends Module {
     private final KaizenFly kaizenFly;
     private final AirPlaceFly airPlaceFly;
     private final PolarBoatFly polarBoatFly;
+    private final IntaveGlideFly intaveGlideFly;
 
     public Fly() {
         settings.addSetting("flyMode", new ChoiceSetting("fly mode", new String[]{
-                "simple", "motion", "kaizen", "airPlace", "polarBoat"
+                "simple", "motion", "kaizen", "airPlace", "polarBoat", "intaveGlide"
         }, "simple"));
 
         simpleFly = new SimpleFly(mc, this);
@@ -33,6 +34,7 @@ public class Fly extends Module {
         kaizenFly = new KaizenFly(mc, this);
         airPlaceFly = new AirPlaceFly(mc, this);
         polarBoatFly = new PolarBoatFly(mc, this);
+        intaveGlideFly = new IntaveGlideFly(mc, this);
 
         settings.addSetting("flySettings", simpleFly.settings);
     }
@@ -51,6 +53,8 @@ public class Fly extends Module {
                 return airPlaceFly;
             case "polarBoat":
                 return polarBoatFly;
+            case "intaveGlide":
+                return intaveGlideFly;
             default:
                 return null;
         }

@@ -70,7 +70,6 @@ public enum BibirClient implements Subscriber {
         clickGUI.createScreen();
         ViaMCP.create();
         ViaMCP.INSTANCE.fixTransactions();
-        ViaMCP.INSTANCE.fixHypixelLogin();
 
         try {
             clientFolder.mkdir();

@@ -69,16 +69,6 @@ public class KillAura extends Module {
         settings.addSetting("thruWalls", new BooleanSetting("raycast through walls", false));
         settings.addSetting("autoblock", new AutoblockSetting("autoblock"));
         settings.addSetting("esp", new ESPSetting("esp"));
-        settings.addSetting("thud", new CategorySetting("target hud",
-                new MapBuilder.LinkedHashMapBuilder<String, Setting>()
-                        .add("enabled", new BooleanSetting("enabled", true))
-                        .add("x", new IntSetting("x", 0, -100, 100))
-                        .add("y", new IntSetting("y", -20, -100, 100))
-                        .add("background", new ColorSetting("background color", MathUtil.RGBA2Int(30, 30, 30, 200)))
-                        .add("username", new ColorSetting("username color", MathUtil.RGBA2Int(255, 255, 255, 255)))
-                        .add("health", new ColorSetting("health color", MathUtil.RGBA2Int(255, 30, 30, 255)))
-                        .getMap()
-        ));
     }
 
     public Entity getTarget() {
@@ -288,7 +278,6 @@ public class KillAura extends Module {
 
             if (target == null) {
                 target = entity;
-                targetMaxHealth = 20;
             } else {
                 String priorityMode = get("targetPriority", ChoiceSetting.class).getValue();
                 switch (priorityMode) {
@@ -301,9 +290,6 @@ public class KillAura extends Module {
                     case "direction":
                         target = directionPriority(target, entity);
                         break;
-                }
-                if (target == entity) {
-                    targetMaxHealth = 20;
                 }
             }
         }
@@ -318,11 +304,6 @@ public class KillAura extends Module {
                 backtrack.setTarget(target);
             }
             float targetDistance = mc.thePlayer.getDistanceToEntity(target);
-            float health = target.getDataWatcher().getWatchableObjectFloat(6);
-            if (health > targetMaxHealth) {
-                targetMaxHealth = health;
-            }
-            targetHealth = health;
 
             // remove target
             if (targetDistance > scanRangeMax) {
@@ -356,39 +337,6 @@ public class KillAura extends Module {
         } else {
             animManager.fakeBlock = false;
         }
-    }
-
-    private float targetMaxHealth = 20;
-    private float targetHealth = 20;
-    private final CustomFont font = new CustomFont("Segoe UI", 24, 0, true, true);
-
-    @Subscribe
-    public void on2D (Event2D e) {
-        CategorySetting targethud = get("thud", CategorySetting.class);
-        boolean enabled = ((BooleanSetting) targethud.get().get("enabled")).getValue();
-        if (!enabled) return;
-        if (target == null || !(target instanceof EntityPlayer)) return;
-
-        float x = e.getSr().getScaledWidth() / 2.0f - 100 + ((IntSetting) targethud.get().get("x")).getValue();
-        float y = e.getSr().getScaledHeight() / 2.0f - 20 + ((IntSetting) targethud.get().get("y")).getValue();
-        int bgColor = ((ColorSetting) targethud.get().get("background")).getColor();
-        int usernameColor = ((ColorSetting) targethud.get().get("username")).getColor();
-        int healthColor = ((ColorSetting) targethud.get().get("health")).getColor();
-
-        Render2d.rectWithSmoothCorners2(
-                x, y,
-                200, 40,
-                5, 20,
-                bgColor, true
-        );
-        font.drawString(((EntityPlayer) target).getGameProfile().getName(), x + 2, y + 2, usernameColor);
-        Render2d.rectWithSmoothCorners2(
-                x + 10,
-                y + font.getHeight() + 5,
-                targetHealth / targetMaxHealth * 180.0f,
-                5, 2, 20,
-                healthColor, true
-        );
     }
 
     @Subscribe

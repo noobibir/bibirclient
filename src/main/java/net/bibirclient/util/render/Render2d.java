@@ -61,8 +61,8 @@ public class Render2d {
         }
 
         GlStateManager.color(r, g, b, a);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GlStateManager.disableTexture2D();
+        GlStateManager.enableBlend();
 
         GL11.glBegin(GL11.GL_POLYGON);
         for (int angle = 180; angle > 90; angle -= 90 / smoothness) {
@@ -93,8 +93,6 @@ public class Render2d {
             );
         }
         GL11.glEnd();
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_BLEND);
     }
 
     public static void rectWithSmoothCorners2(float left, float top, float width, float height, float cornerRadius, int smoothness, int color, boolean subtractRadius) {

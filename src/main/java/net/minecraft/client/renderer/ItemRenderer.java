@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer;
 
 import net.bibirclient.BibirClient;
+import net.bibirclient.module.impl.player.Phase;
 import net.bibirclient.ui.animations.AnimationManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -445,7 +446,7 @@ public class ItemRenderer
     {
         GlStateManager.disableAlpha();
 
-        if (this.mc.thePlayer.isEntityInsideOpaqueBlock())
+        if (this.mc.thePlayer.isEntityInsideOpaqueBlock() && !BibirClient.INSTANCE.getModuleManager().getModule(Phase.class).isToggled())
         {
             IBlockState iblockstate = this.mc.theWorld.getBlockState(new BlockPos(this.mc.thePlayer));
             BlockPos blockpos = new BlockPos(this.mc.thePlayer);

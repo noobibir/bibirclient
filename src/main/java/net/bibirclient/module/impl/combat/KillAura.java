@@ -51,6 +51,7 @@ public class KillAura extends Module {
     private Clicker clicker;
     private RotationBase rotation;
     private Entity target = null;
+    private int blockTicksLeft = 0;
 
     public KillAura() {
         settings.addSetting("clicking", new ClickerSetting("clicking"));
@@ -217,6 +218,7 @@ public class KillAura extends Module {
                     itemStack != null &&
                     itemStack.getItem() instanceof ItemSword) {
                 mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, itemStack);
+                blockTicksLeft = autoblock.getBlockTicks();
             }
 
             if (!swingPre) {
@@ -334,8 +336,18 @@ public class KillAura extends Module {
                     rotation.setTargetPitch(pitch);
                 }
             }
-        } else {
+        }
+        if (blockTicksLeft > 0) {
+            blockTicksLeft--;
+        }
+        if (blockTicksLeft <= 0 && mc.thePlayer.isUsingItem()) {
+            mc.playerController.onStoppedUsingItem(mc.thePlayer);
+        }
+        if (target == null) {
             animManager.fakeBlock = false;
+            if (mc.thePlayer.isUsingItem()) {
+                mc.playerController.onStoppedUsingItem(mc.thePlayer);
+            }
         }
     }
 

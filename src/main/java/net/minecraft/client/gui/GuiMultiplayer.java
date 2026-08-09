@@ -7,6 +7,7 @@ import java.util.List;
 
 import de.florianmichael.viamcp.gui.GuiProtocolSelector;
 import net.bibirclient.ui.GuiAccounts;
+import net.bibirclient.ui.proxy.ProxyScreen;
 import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -103,6 +104,7 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback
         this.buttonList.add(new GuiButton(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, I18n.format("gui.cancel")));
         this.buttonList.add(new GuiButton(9, 10, 10, 75, 20, "ViaVersion"));
         this.buttonList.add(new GuiButton(10, 90, 10, 75, 20, "Accounts"));
+        this.buttonList.add(new GuiButton(11, 170, 10, 75, 20, "Proxy"));
         this.selectServer(this.serverListSelector.func_148193_k());
     }
 
@@ -198,6 +200,9 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback
             }
             else if (button.id == 10) {
                 this.mc.displayGuiScreen(new GuiAccounts(this));
+            }
+            else if (button.id == 11) {
+                this.mc.displayGuiScreen(new ProxyScreen(this));
             }
         }
     }

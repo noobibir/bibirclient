@@ -39,6 +39,11 @@ import java.net.SocketAddress;
 import java.util.Queue;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.crypto.SecretKey;
+
+import lombok.SneakyThrows;
+import net.bibirclient.socks5.Socks5Globals;
+import net.bibirclient.socks5.Socks5Handler;
+import net.bibirclient.socks5.Socks5Interceptor;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.CryptManager;
@@ -363,6 +368,7 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
         return this.channel instanceof LocalChannel || this.channel instanceof LocalServerChannel;
     }
 
+    @SneakyThrows
     public static NetworkManager func_181124_a(InetAddress p_181124_0_, int p_181124_1_, boolean p_181124_2_)
     {
         final NetworkManager networkmanager = new NetworkManager(EnumPacketDirection.CLIENTBOUND);
@@ -380,14 +386,22 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
             lazyloadbase = CLIENT_NIO_EVENTLOOP;
         }
 
+
+        final Channel[] c = new Channel[1];
         (new Bootstrap()).group(lazyloadbase.getValue()).handler(new ChannelInitializer<Channel>()
         {
             protected void initChannel(Channel p_initChannel_1_) {
+                c[0] = p_initChannel_1_;
                 try
                 {
                     p_initChannel_1_.config().setOption(ChannelOption.TCP_NODELAY, true);
                 }
                 catch (ChannelException ignored) {}
+
+                if (Socks5Globals.proxyEnabled) {
+                    p_initChannel_1_.pipeline().addFirst(new Socks5Interceptor());
+                    p_initChannel_1_.pipeline().addLast(new Socks5Handler());
+                }
 
                 p_initChannel_1_.pipeline().addLast("timeout", new ReadTimeoutHandler(30)).addLast("splitter", new MessageDeserializer2()).addLast("decoder", new MessageDeserializer(EnumPacketDirection.CLIENTBOUND)).addLast("prepender", new MessageSerializer2()).addLast("encoder", new MessageSerializer(EnumPacketDirection.SERVERBOUND)).addLast("packet_handler", networkmanager);
 
@@ -399,6 +413,11 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
                 }
             }
         }).channel(oclass).connect(p_181124_0_, p_181124_1_).syncUninterruptibly();
+        if (Socks5Globals.proxyEnabled) {
+            while (!c[0].attr(Socks5Interceptor.CONN_FINISHED).get()) {
+                Thread.sleep(500L);
+            }
+        }
         return networkmanager;
     }
 

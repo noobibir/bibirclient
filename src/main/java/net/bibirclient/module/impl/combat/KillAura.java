@@ -201,31 +201,37 @@ public class KillAura extends Module {
         Vec3 lookVec = MathUtil.angles2vec(yaw, pitch);
 
         if (!doRaycast || raytrace(mc.thePlayer.getPositionEyes(1), lookVec, thruWalls, attackRange)) {
-            boolean swingPre = !get("attackOrderFix", BooleanSetting.class).getValue();
-            AutoblockSetting autoblock = get("autoblock", AutoblockSetting.class);
+            if (clicker.clicksThisTick > 0) {
+                boolean swingPre = !get("attackOrderFix", BooleanSetting.class).getValue();
+                AutoblockSetting autoblock = get("autoblock", AutoblockSetting.class);
 
-            if (swingPre) {
-                mc.thePlayer.swingItem();
-            }
-            if (autoblock.doUnblock()) {
-                mc.playerController.onStoppedUsingItem(mc.thePlayer);
-            }
-            mc.playerController.attackEntity(mc.thePlayer, target);
+                if (autoblock.doUnblock() && mc.thePlayer.isUsingItem()) {
+                    mc.playerController.onStoppedUsingItem(mc.thePlayer);
+                }
 
-            ItemStack itemStack = BibirClient.INSTANCE.getHotbar().getItem();
-            if (autoblock.isInteract() &&
-                    Math.random() < autoblock.getBlockChance() &&
-                    itemStack != null &&
-                    itemStack.getItem() instanceof ItemSword) {
-                mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, itemStack);
-                blockTicksLeft = autoblock.getBlockTicks();
-            }
+                for (int i = 0; i < clicker.clicksThisTick; i++) {
+                    if (swingPre) {
+                        mc.thePlayer.swingItem();
+                    }
 
-            if (!swingPre) {
-                mc.thePlayer.swingItem();
-            }
-            if (keepSprint) {
-                mc.thePlayer.setSprinting(true);
+                    mc.playerController.attackEntity(mc.thePlayer, target);
+
+                    if (!swingPre) {
+                        mc.thePlayer.swingItem();
+                    }
+                }
+                if (keepSprint) {
+                    mc.thePlayer.setSprinting(true);
+                }
+                ItemStack itemStack = BibirClient.INSTANCE.getHotbar().getItem();
+                if (autoblock.isInteract() &&
+                        !mc.thePlayer.isUsingItem() &&
+                        Math.random() < autoblock.getBlockChance() &&
+                        itemStack != null &&
+                        itemStack.getItem() instanceof ItemSword) {
+                    mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, itemStack);
+                    blockTicksLeft = autoblock.getBlockTicks();
+                }
             }
         }
     }
@@ -324,13 +330,15 @@ public class KillAura extends Module {
                 float yaw = aimPoint.getA();
                 float pitch = aimPoint.getB();
 
+                if (clicker == null) {
+                    clicker = new Clicker(clicking);
+                    clickerManager.addClicker(clicker);
+                }
                 if (rotation == null) {
                     //set rotation
                     rotation = rotationSetting.getRotation(yaw, pitch);
-                    clicker = new Clicker(clicking);
                     rotManager.addRot(rotation);
-                    clickerManager.addClicker(clicker);
-                } else if (rotManager.getCurrentRot() != null) {
+                } else {
                     //change rotation
                     rotation.setTargetYaw(yaw);
                     rotation.setTargetPitch(pitch);

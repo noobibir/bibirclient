@@ -4,11 +4,13 @@ import me.zero.alpine.event.EventPhase;
 import me.zero.alpine.event.EventPriority;
 import me.zero.alpine.listener.Listener;
 import me.zero.alpine.listener.Subscribe;
+import net.bibirclient.BibirClient;
 import net.bibirclient.event.impl.EventPacket;
 import net.bibirclient.event.impl.EventTick;
 import net.bibirclient.module.Category;
 import net.bibirclient.module.Module;
 import net.bibirclient.module.ModuleInfo;
+import net.bibirclient.module.impl.player.Phase;
 import net.bibirclient.moduleSettings.settings.impl.basic.ChoiceSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.FloatSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntRangeSetting;
@@ -59,6 +61,7 @@ public class Velocity extends Module {
         String mode = get("mode", ChoiceSetting.class).getValue();
         switch (mode) {
             case "jump":
+                if (BibirClient.INSTANCE.getModuleManager().getModule(Phase.class).isToggled()) return;
                 if (random.nextFloat() <= get("jump-chance", FloatSetting.class).getValue()) {
                     ticksUntilJump = get("jump-ticks", IntRangeSetting.class).getRandomBetween();
                 }

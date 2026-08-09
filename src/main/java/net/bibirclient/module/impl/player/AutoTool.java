@@ -37,6 +37,8 @@ public class AutoTool extends Module {
 
     @Subscribe
     public void onPacket(EventPacket e) {
+        if (BibirClient.INSTANCE.getModuleManager().getModule(Phase.class).isToggled()) return;
+
         Packet<?> p = e.getPacket();
         if (p instanceof C07PacketPlayerDigging) {
             C07PacketPlayerDigging p1 = (C07PacketPlayerDigging) p;
@@ -62,7 +64,6 @@ public class AutoTool extends Module {
         Block b = mc.theWorld.getBlockState(pos).getBlock();
         if (b == Blocks.air) return;
         if (b == Blocks.bedrock) return;
-        if (BibirVariables.phasing) return;
 
         float bestEffeciency = -1;
         int bestSlot = -1;

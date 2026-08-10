@@ -93,7 +93,7 @@ public class KillAura extends Module {
     }
 
     private Entity distancePriority(Entity a, Entity b) {
-        if (a.getDistanceToEntity(mc.thePlayer) < b.getDistanceToEntity(mc.thePlayer)) {
+        if (MathUtil.getDistanceToEntity(mc.thePlayer, a) < MathUtil.getDistanceToEntity(mc.thePlayer, b)) {
             return a;
         } else {
             return b;
@@ -259,7 +259,7 @@ public class KillAura extends Module {
             if (ent == mc.thePlayer) {
                 continue;
             }
-            if (mc.thePlayer.getDistanceToEntity(ent) > scanRange) {
+            if (MathUtil.getDistanceToEntity(mc.thePlayer, ent) > scanRange) {
                 continue;
             }
             if (ent instanceof EntityPlayer && selectedTargetTypes[0]) {
@@ -312,7 +312,7 @@ public class KillAura extends Module {
             if (backtrack.isToggled()) {
                 backtrack.setTarget(target);
             }
-            float targetDistance = mc.thePlayer.getDistanceToEntity(target);
+            double targetDistance = MathUtil.getDistanceToEntity(mc.thePlayer, target);
 
             // remove target
             if (targetDistance > scanRangeMax) {

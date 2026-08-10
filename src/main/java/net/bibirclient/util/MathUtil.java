@@ -1,10 +1,7 @@
 package net.bibirclient.util;
 
-import net.minecraft.block.Block;
-import net.minecraft.util.BlockPos;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.MathHelper;
-import net.minecraft.util.Vec3;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.*;
 import oshi.util.tuples.Pair;
 
 public class MathUtil {
@@ -54,6 +51,17 @@ public class MathUtil {
                 (int) (g * 255),
                 (int) (b * 255)
         };
+    }
+
+    public static double getDistanceToEntity(Entity from, Entity to) {
+        Vec3 vec1 = from.getPositionEyes(1);
+        AxisAlignedBB aabb = to.getEntityBoundingBox();
+        Vec3 vec2 = new Vec3(
+                MathHelper.clamp_double(vec1.xCoord, aabb.minX, aabb.maxX),
+                MathHelper.clamp_double(vec1.yCoord, aabb.minY, aabb.maxY),
+                MathHelper.clamp_double(vec1.zCoord, aabb.minZ, aabb.maxZ)
+        );
+        return vec1.distanceTo(vec2);
     }
 
     public static float fixGCD(float angle, float mouseSensitivity) {

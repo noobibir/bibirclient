@@ -1,5 +1,6 @@
 package net.bibirclient.module.impl.combat;
 
+import com.google.common.base.Predicates;
 import me.zero.alpine.event.EventPhase;
 import me.zero.alpine.listener.Listener;
 import me.zero.alpine.listener.Subscribe;
@@ -139,12 +140,12 @@ public class KillAura extends Module {
     }
 
     private boolean raytrace(Vec3 vecFrom, Vec3 rayVec, boolean thruBlocks, float vecLength) {
-        Vec3 vecTo = vecFrom.add(rayVec.mult(vecLength));
+        rayVec = rayVec.mult(vecLength);
+        Vec3 vecTo = vecFrom.add(rayVec);
         List<MovingObjectPosition> hits = new ArrayList<>();
-        List<Entity> entities = mc.theWorld.getEntitiesInAABBexcluding(mc.thePlayer, AxisAlignedBB.fromBounds(
-                vecFrom.xCoord, vecFrom.yCoord, vecFrom.zCoord,
-                vecTo.xCoord, vecTo.yCoord, vecTo.zCoord
-        ), (e) -> true);
+        List<Entity> entities = mc.theWorld.getEntitiesInAABBexcluding(mc.thePlayer, mc.thePlayer.getEntityBoundingBox()
+                .addCoord(rayVec.xCoord, rayVec.yCoord, rayVec.zCoord)
+                .expand(1, 1, 1), Predicates.and(EntitySelectors.NOT_SPECTATING, Entity::canBeCollidedWith));
         for (Entity e : entities) {
             MovingObjectPosition hit = e.getEntityBoundingBox().calculateIntercept(vecFrom, vecTo);
             if (hit == null || hit.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) {

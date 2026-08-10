@@ -7,6 +7,7 @@ import net.bibirclient.event.impl.EventWindowResize;
 import net.bibirclient.module.Category;
 import net.bibirclient.module.Module;
 import net.bibirclient.module.ModuleInfo;
+import net.bibirclient.moduleSettings.settings.impl.basic.ChoiceSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.FloatSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
 import net.bibirclient.moduleSettings.settings.impl.complex.ColorSetting;
@@ -25,6 +26,8 @@ public class Keystrokes extends Module {
     public Keystrokes() {
         settings.addSetting("posX", new IntSetting("position x", 0, 0, mc.displayWidth));
         settings.addSetting("posY", new IntSetting("position y", 0, 0, mc.displayHeight));
+        settings.addSetting("alignment", new ChoiceSetting("alignment",
+                new String[] {"left", "right"}, "left"));
         settings.addSetting("size", new FloatSetting("size", 20, 0, 50));
         settings.addSetting("offset", new FloatSetting("offset", 3, 0, 10));
         settings.addSetting("fontSize", new IntSetting("font size", 24, 0, 50));
@@ -63,10 +66,14 @@ public class Keystrokes extends Module {
 
     @Subscribe
     public void on2D(Event2D e) {
-        int x = get("posX", IntSetting.class).getValue();
-        int y = get("posY", IntSetting.class).getValue();
+        float x = get("posX", IntSetting.class).getValue();
+        float y = get("posY", IntSetting.class).getValue();
         float size = get("size", FloatSetting.class).getValue();
         float offset = get("offset", FloatSetting.class).getValue();
+        if (get("alignment", ChoiceSetting.class).getValue().equals("right")) {
+            x = e.getSr().getScaledWidth() - x - size * 3 - offset * 2;
+        }
+
         drawBlock(x + size + offset, y, size, size, "W", mc.gameSettings.keyBindForward.isKeyDown());
         drawBlock(x, y + size + offset, size, size, "A", mc.gameSettings.keyBindLeft.isKeyDown());
         drawBlock(x + size + offset, y + size + offset, size, size, "S", mc.gameSettings.keyBindBack.isKeyDown());

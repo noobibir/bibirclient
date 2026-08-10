@@ -126,7 +126,7 @@ public class ArrayListModule extends Module {
                 }
                 break;
             case "right":
-                float rightX = font.getStringWidth(moduleList.get(0).getName()) + posX;
+                float rightX = e.getSr().getScaledWidth() - posX;
                 for (int i = 0; i < moduleList.size(); i++) {
                     Module m = moduleList.get(i);
                     float posx1 = rightX - font.getStringWidth(m.getName());

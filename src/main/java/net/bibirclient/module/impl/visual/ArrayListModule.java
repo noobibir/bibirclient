@@ -4,6 +4,7 @@ import me.zero.alpine.listener.Listener;
 import me.zero.alpine.listener.Subscribe;
 import net.bibirclient.BibirClient;
 import net.bibirclient.moduleSettings.settings.impl.complex.ColorSetting;
+import net.bibirclient.moduleSettings.settings.impl.complex.ColorSettingOffset;
 import net.bibirclient.ui.customFont.CustomFont;
 import net.bibirclient.event.impl.Event2D;
 import net.bibirclient.event.impl.EventModuleToggle;
@@ -13,8 +14,8 @@ import net.bibirclient.module.Module;
 import net.bibirclient.module.ModuleInfo;
 import net.bibirclient.moduleSettings.settings.impl.basic.ChoiceSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
-import net.bibirclient.util.MathUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @ModuleInfo(
@@ -27,14 +28,14 @@ public class ArrayListModule extends Module {
     private CustomFont font;
 
     public ArrayListModule() {
-        moduleList = new java.util.ArrayList<>();
+        moduleList = new ArrayList<>();
         settings.addSetting("posX", new IntSetting("position x", 0, 0, mc.displayWidth));
         settings.addSetting("posY", new IntSetting("position y", 0, 0, mc.displayHeight));
         settings.addSetting("align", new ChoiceSetting("list alignment", new String[]{
                 "right", "center", "left"
         }, "right"));
         settings.addSetting("fontSize", new IntSetting("font size", 16, 0, 50));
-        settings.addSetting("color", new ColorSetting("color"));
+        settings.addSetting("color", new ColorSettingOffset("color"));
     }
 
     @Override
@@ -108,21 +109,21 @@ public class ArrayListModule extends Module {
         if (moduleList.isEmpty()) return;
         int posX = get("posX", IntSetting.class).getValue();
         int posY = get("posY", IntSetting.class).getValue();
-        int textColor = get("color", ColorSetting.class).getColor();
+        ColorSettingOffset textColor = get("color", ColorSettingOffset.class);
 
         String align = get("align", ChoiceSetting.class).getValue();
         switch (align) {
             case "left":
                 for (int i = 0; i < moduleList.size(); i++) {
                     Module m = moduleList.get(i);
-                    font.drawString(m.getName(), posX, posY + i * font.getHeight(), textColor);
+                    font.drawString(m.getName(), posX, posY + i * font.getHeight(), textColor.getColor(i));
                 }
                 break;
             case "center":
                 float centerX = font.getStringWidth(moduleList.get(0).getName()) / 2.0f + posX;
                 for (int i = 0; i < moduleList.size(); i++) {
                     Module m = moduleList.get(i);
-                    font.drawCenteredString(m.getName(), centerX, posY + i * font.getHeight(), textColor);
+                    font.drawCenteredString(m.getName(), centerX, posY + i * font.getHeight(), textColor.getColor(i));
                 }
                 break;
             case "right":
@@ -130,7 +131,7 @@ public class ArrayListModule extends Module {
                 for (int i = 0; i < moduleList.size(); i++) {
                     Module m = moduleList.get(i);
                     float posx1 = rightX - font.getStringWidth(m.getName());
-                    font.drawString(m.getName(), posx1, posY + i * font.getHeight(), textColor);
+                    font.drawString(m.getName(), posx1, posY + i * font.getHeight(), textColor.getColor(i));
                 }
                 break;
         }

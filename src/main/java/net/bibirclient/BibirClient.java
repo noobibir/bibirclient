@@ -54,7 +54,7 @@ public enum BibirClient implements Subscriber {
 
     final private String
             name = "bibir client",
-            version = "v0.4",
+            version = "v0.5",
             commandPrefix = ".",
             clientPrefix = "[BIBIR] ";
 

@@ -55,6 +55,7 @@ public class DiscordRPCModule extends Module {
             }
 
             DiscordRichPresence rich = new DiscordRichPresence.Builder(state)
+                    .setDetails("version " + BibirClient.INSTANCE.getVersion())
                     .setStartTimestamps(BibirClient.INSTANCE.timeStarted)
                     .build();
             DiscordRPC.discordUpdatePresence(rich);

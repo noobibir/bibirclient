@@ -52,19 +52,19 @@ public class InvAction {
 
     public void exec(Minecraft mc, int windowOn) {
         if (this.action == 1) {
-            mc.playerController.windowClick(windowOn, getClick(slot1), 1, 4, mc.thePlayer);
+            mc.playerController.windowClick(windowOn, getClick(slot1), 0, 4, mc.thePlayer);
         }
         if (this.action == 2) {
             mc.playerController.windowClick(windowOn, getClick(slot1), 0, 0, mc.thePlayer);
             mc.playerController.windowClick(windowOn, getClick(slot2), 0, 0, mc.thePlayer);
         }
         if (this.action == 3) {
-            mc.playerController.windowClick(windowOn, getClick(slot1), 1, 1, mc.thePlayer);
+            mc.playerController.windowClick(windowOn, getClick(slot1), 0, 1, mc.thePlayer);
         }
         if (this.action == 4) {
-            mc.playerController.windowClick(windowOn, getClick(slot1), 1, 0, mc.thePlayer);
-            mc.playerController.windowClick(windowOn, getClick(slot2), 1, 0, mc.thePlayer);
-            mc.playerController.windowClick(windowOn, getClick(slot1), 1, 0, mc.thePlayer);
+            mc.playerController.windowClick(windowOn, getClick(slot1), 0, 0, mc.thePlayer);
+            mc.playerController.windowClick(windowOn, getClick(slot2), 0, 0, mc.thePlayer);
+            mc.playerController.windowClick(windowOn, getClick(slot1), 0, 0, mc.thePlayer);
         }
     }
 

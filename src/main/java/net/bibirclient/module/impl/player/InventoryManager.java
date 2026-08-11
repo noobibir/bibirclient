@@ -31,6 +31,7 @@ import java.util.List;
 public class InventoryManager extends Module {
     private boolean isOpened = false;
     private int ticksLeft;
+    private List<InvAction> actions = new ArrayList<>();
 
     public InventoryManager() {
         settings.addSetting("startDelay", new IntRangeSetting("start delay", 3, 5, 0, 20));
@@ -76,8 +77,20 @@ public class InventoryManager extends Module {
         if (!isOpened && requireInv) return;
 
         ticksLeft--;
+        int windowID = mc.thePlayer.inventoryContainer.windowId;
         if (ticksLeft <= 0) {
-            sortItem();
+            if (actions.isEmpty()) {
+                for (int i = 4; i < 40; i++) {
+                    actions.addAll(getActionFor(i));
+                    if (!actions.isEmpty()) {
+                        break;
+                    }
+                }
+            }
+            if (!actions.isEmpty()) {
+                actions.get(0).exec(mc, windowID);
+                actions.remove(0);
+            }
             ticksLeft = ((IntRangeSetting) settings.get().get("delay")).getRandomBetween();
         }
     }
@@ -443,20 +456,5 @@ public class InventoryManager extends Module {
 
     private boolean isThrowable(Item item) {
         return item instanceof ItemEgg || item instanceof ItemSnowball;
-    }
-
-    private void sortItem() {
-        int invID = mc.thePlayer.inventoryContainer.windowId;
-        for (int i = 4; i < 40; i++) {
-            List<InvAction> actions = getActionFor(i);
-
-            for (InvAction a : actions) {
-                a.exec(mc, invID);
-            }
-
-            if (!actions.isEmpty()) {
-                break;
-            }
-        }
     }
 }

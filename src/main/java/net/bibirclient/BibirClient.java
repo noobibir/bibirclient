@@ -6,6 +6,8 @@ import me.zero.alpine.bus.EventManager;
 import me.zero.alpine.listener.Listener;
 import me.zero.alpine.listener.Subscribe;
 import me.zero.alpine.listener.Subscriber;
+import net.bibirclient.module.Module;
+import net.bibirclient.module.impl.misc.DiscordRPCModule;
 import net.bibirclient.ui.animations.AnimationManager;
 import net.bibirclient.util.BivirManager;
 import net.bibirclient.util.Hotbar;
@@ -29,6 +31,7 @@ public enum BibirClient implements Subscriber {
     INSTANCE;
 
     public static final Minecraft MC = Minecraft.getMinecraft();
+    public long timeStarted;
     private ModuleManager moduleManager;
     private RotationManager rotationManager;
     private ClickerManager clickerManager;
@@ -83,6 +86,8 @@ public enum BibirClient implements Subscriber {
         moduleManager.loadBinds(bindsFile);
         BivirManager.load(bivirFile);
         MC.displayGuiScreen(new GuiMainMenu());
+
+        timeStarted = System.currentTimeMillis();
     }
 
     public Minecraft getMC() {return MC;}
@@ -99,6 +104,11 @@ public enum BibirClient implements Subscriber {
     public ClickGUI getClickGUI() {return clickGUI;}
 
     public final void shutdown () {
+        Module drpc = moduleManager.getModule(DiscordRPCModule.class);
+        if (drpc.isToggled()) {
+            drpc.onDisable();
+        }
+
         moduleManager.saveConfig(defaultConfig);
         moduleManager.saveBinds(bindsFile);
         BivirManager.save(bivirFile);

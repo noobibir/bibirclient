@@ -349,12 +349,14 @@ public class KillAura extends Module {
         if (blockTicksLeft > 0) {
             blockTicksLeft--;
         }
-        if (blockTicksLeft <= 0 && mc.thePlayer.isUsingItem()) {
+        if (blockTicksLeft <= 0 &&
+                mc.thePlayer.isUsingItem() &&
+                mc.thePlayer.getItemInUse().getItem() instanceof ItemSword) {
             mc.playerController.onStoppedUsingItem(mc.thePlayer);
         }
         if (target == null) {
             animManager.fakeBlock = false;
-            if (mc.thePlayer.isUsingItem()) {
+            if (mc.thePlayer.isUsingItem() && mc.thePlayer.getItemInUse().getItem() instanceof ItemSword) {
                 mc.playerController.onStoppedUsingItem(mc.thePlayer);
             }
         }

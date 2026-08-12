@@ -415,7 +415,9 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
         }).channel(oclass).connect(p_181124_0_, p_181124_1_).syncUninterruptibly();
         if (Socks5Globals.proxyEnabled) {
             while (!c[0].attr(Socks5Interceptor.CONN_FINISHED).get()) {
-                Thread.sleep(500L);
+                try {
+                    Thread.sleep(500L);
+                } catch (InterruptedException ignored) {}
             }
         }
         return networkmanager;

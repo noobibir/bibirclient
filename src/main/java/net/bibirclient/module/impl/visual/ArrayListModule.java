@@ -14,6 +14,8 @@ import net.bibirclient.module.Module;
 import net.bibirclient.module.ModuleInfo;
 import net.bibirclient.moduleSettings.settings.impl.basic.ChoiceSetting;
 import net.bibirclient.moduleSettings.settings.impl.basic.IntSetting;
+import net.bibirclient.util.render.Render2d;
+import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +38,7 @@ public class ArrayListModule extends Module {
         }, "right"));
         settings.addSetting("fontSize", new IntSetting("font size", 16, 0, 50));
         settings.addSetting("color", new ColorSettingOffset("color"));
+        settings.addSetting("bgColor", new ColorSettingOffset("background color"));
     }
 
     @Override
@@ -110,12 +113,18 @@ public class ArrayListModule extends Module {
         int posX = get("posX", IntSetting.class).getValue();
         int posY = get("posY", IntSetting.class).getValue();
         ColorSettingOffset textColor = get("color", ColorSettingOffset.class);
+        ColorSettingOffset bgColor = get("bgColor", ColorSettingOffset.class);
 
         String align = get("align", ChoiceSetting.class).getValue();
         switch (align) {
             case "left":
                 for (int i = 0; i < moduleList.size(); i++) {
                     Module m = moduleList.get(i);
+                    Render2d.rect2(
+                            posX, posY + i * font.getHeight(),
+                            font.getStringWidth(m.getName()), font.getHeight(),
+                            bgColor.getColor(i)
+                    );
                     font.drawString(m.getName(), posX, posY + i * font.getHeight(), textColor.getColor(i));
                 }
                 break;
@@ -123,6 +132,12 @@ public class ArrayListModule extends Module {
                 float centerX = font.getStringWidth(moduleList.get(0).getName()) / 2.0f + posX;
                 for (int i = 0; i < moduleList.size(); i++) {
                     Module m = moduleList.get(i);
+                    float nameWidth = font.getStringWidth(m.getName());
+                    Render2d.rect2(
+                            centerX - nameWidth / 2, posY + i * font.getHeight(),
+                            nameWidth, font.getHeight(),
+                            bgColor.getColor(i)
+                    );
                     font.drawCenteredString(m.getName(), centerX, posY + i * font.getHeight(), textColor.getColor(i));
                 }
                 break;
@@ -131,9 +146,15 @@ public class ArrayListModule extends Module {
                 for (int i = 0; i < moduleList.size(); i++) {
                     Module m = moduleList.get(i);
                     float posx1 = rightX - font.getStringWidth(m.getName());
+                    Render2d.rect2(
+                            posx1, posY + i * font.getHeight(),
+                            font.getStringWidth(m.getName()), font.getHeight(),
+                            bgColor.getColor(i)
+                    );
                     font.drawString(m.getName(), posx1, posY + i * font.getHeight(), textColor.getColor(i));
                 }
                 break;
         }
+        GL11.glEnable(GL11.GL_BLEND);
     });
 }

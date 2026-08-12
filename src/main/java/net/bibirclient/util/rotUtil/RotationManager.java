@@ -134,12 +134,12 @@ public class RotationManager implements Subscriber {
     }
 
     @Subscribe(priority = EventPriority.LOWEST)
-    private final Listener<EventTick> onUpdate = new Listener<>((e) -> {
-        if (e.getPhase() != EventPhase.PRE) return;
+    public void onUpdate(EventTick e) {
+        if (e.getPhase() != EventPhase.PRE || e.isCancelled()) return;
 
         if (currentRot != null) {
             currentRot.updateRotation();
             BibirClient.BUS.post(new PostRotTick(currentRot));
         }
-    });
+    }
 }

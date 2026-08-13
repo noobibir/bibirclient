@@ -51,6 +51,9 @@ public class InventoryPlayer implements IInventory
      */
     public ItemStack getCurrentItem()
     {
+        if (this.player == BibirClient.MC.thePlayer) {
+            return BibirClient.INSTANCE.getHotbar().getItem();
+        }
         return this.currentItem < 9 && this.currentItem >= 0 ? this.mainInventory[this.currentItem] : null;
     }
 

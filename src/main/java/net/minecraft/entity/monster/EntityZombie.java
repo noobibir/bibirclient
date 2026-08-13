@@ -3,6 +3,8 @@ package net.minecraft.entity.monster;
 import java.util.Calendar;
 import java.util.List;
 import java.util.UUID;
+
+import net.bibirclient.BibirClient;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -615,7 +617,7 @@ public class EntityZombie extends EntityMob
      */
     public boolean interact(EntityPlayer player)
     {
-        ItemStack itemstack = player.getCurrentEquippedItem();
+        ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
 
         if (itemstack != null && itemstack.getItem() == Items.golden_apple && itemstack.getMetadata() == 0 && this.isVillager() && this.isPotionActive(Potion.weakness))
         {

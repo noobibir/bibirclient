@@ -1266,7 +1266,7 @@ public abstract class EntityPlayer extends EntityLivingBase
         }
         else
         {
-            ItemStack itemstack = this.getCurrentEquippedItem();
+            ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
             ItemStack itemstack1 = itemstack != null ? itemstack.copy() : null;
 
             if (!p_70998_1_.interactFirst(this))
@@ -1293,7 +1293,7 @@ public abstract class EntityPlayer extends EntityLivingBase
             }
             else
             {
-                if (itemstack != null && itemstack == this.getCurrentEquippedItem())
+                if (itemstack != null && itemstack == BibirClient.INSTANCE.getHotbar().getItem())
                 {
                     if (itemstack.stackSize <= 0 && !this.capabilities.isCreativeMode)
                     {
@@ -1323,7 +1323,7 @@ public abstract class EntityPlayer extends EntityLivingBase
      */
     public void destroyCurrentEquippedItem()
     {
-        this.inventory.setInventorySlotContents(this.inventory.currentItem, (ItemStack)null);
+        this.inventory.setInventorySlotContents(BibirClient.INSTANCE.getHotbar().getSlot(), null);
     }
 
     /**
@@ -1430,7 +1430,7 @@ public abstract class EntityPlayer extends EntityLivingBase
                         }
 
                         EnchantmentHelper.applyArthropodEnchantments(this, targetEntity);
-                        ItemStack itemstack = this.getCurrentEquippedItem();
+                        ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
                         Entity entity = targetEntity;
 
                         if (targetEntity instanceof EntityDragonPart)
@@ -2442,7 +2442,7 @@ public abstract class EntityPlayer extends EntityLivingBase
         }
         else
         {
-            ItemStack itemstack = this.getCurrentEquippedItem();
+            ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
             return itemstack != null && itemstack.hasDisplayName() ? itemstack.getDisplayName().equals(code.getLock()) : false;
         }
     }

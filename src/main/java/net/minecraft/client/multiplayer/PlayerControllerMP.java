@@ -146,7 +146,7 @@ public class PlayerControllerMP
             if (!this.mc.thePlayer.isAllowEdit())
             {
                 Block block = this.mc.theWorld.getBlockState(pos).getBlock();
-                ItemStack itemstack = this.mc.thePlayer.getCurrentEquippedItem();
+                ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
 
                 if (itemstack == null)
                 {
@@ -488,7 +488,7 @@ public class PlayerControllerMP
                 packet.write(Types.VAR_INT, this.getSequenceId());
                 packet.sendToServer(Protocol1_19To1_18_2.class);
             } else {
-                this.netClientHandler.addToSendQueue(new C08PacketPlayerBlockPlacement(hitPos, side.getIndex(), player.inventory.getCurrentItem(), f, f1, f2));
+                this.netClientHandler.addToSendQueue(new C08PacketPlayerBlockPlacement(hitPos, side.getIndex(), BibirClient.INSTANCE.getHotbar().getItem(), f, f1, f2));
             }
 
             if (!flag && this.currentGameType != WorldSettings.GameType.SPECTATOR)
@@ -536,7 +536,7 @@ public class PlayerControllerMP
                 packet.write(Types.VAR_INT, this.getSequenceId());
                 packet.sendToServer(Protocol1_19To1_18_2.class);
             } else {
-                this.netClientHandler.addToSendQueue(new C08PacketPlayerBlockPlacement(playerIn.inventory.getCurrentItem()));
+                this.netClientHandler.addToSendQueue(new C08PacketPlayerBlockPlacement(BibirClient.INSTANCE.getHotbar().getItem()));
             }
             int i = itemStackIn.stackSize;
             ItemStack itemstack = itemStackIn.useItemRightClick(worldIn, playerIn);

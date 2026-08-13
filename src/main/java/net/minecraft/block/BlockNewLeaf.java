@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import java.util.List;
+
+import net.bibirclient.BibirClient;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockState;
@@ -109,7 +111,7 @@ public class BlockNewLeaf extends BlockLeaves
 
     public void harvestBlock(World worldIn, EntityPlayer player, BlockPos pos, IBlockState state, TileEntity te)
     {
-        if (!worldIn.isRemote && player.getCurrentEquippedItem() != null && player.getCurrentEquippedItem().getItem() == Items.shears)
+        if (!worldIn.isRemote && BibirClient.INSTANCE.getHotbar().getItem() != null && BibirClient.INSTANCE.getHotbar().getItem().getItem() == Items.shears)
         {
             player.triggerAchievement(StatList.mineBlockStatArray[Block.getIdFromBlock(this)]);
             spawnAsEntity(worldIn, pos, new ItemStack(Item.getItemFromBlock(this), 1, ((BlockPlanks.EnumType)state.getValue(VARIANT)).getMetadata() - 4));

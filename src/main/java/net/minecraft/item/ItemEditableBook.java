@@ -1,6 +1,8 @@
 package net.minecraft.item;
 
 import java.util.List;
+
+import net.bibirclient.BibirClient;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Slot;
@@ -138,7 +140,7 @@ public class ItemEditableBook extends Item
 
                     nbttagcompound.setTag("pages", nbttaglist);
 
-                    if (player instanceof EntityPlayerMP && player.getCurrentEquippedItem() == stack)
+                    if (player instanceof EntityPlayerMP && BibirClient.INSTANCE.getHotbar().getItem() == stack)
                     {
                         Slot slot = player.openContainer.getSlotFromInventory(player.inventory, player.inventory.currentItem);
                         ((EntityPlayerMP)player).playerNetServerHandler.sendPacket(new S2FPacketSetSlot(0, slot.slotNumber, stack));

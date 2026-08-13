@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.bibirclient.BibirClient;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyBool;
@@ -88,9 +89,9 @@ public class BlockTNT extends Block
 
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumFacing side, float hitX, float hitY, float hitZ)
     {
-        if (playerIn.getCurrentEquippedItem() != null)
+        if (BibirClient.INSTANCE.getHotbar().getItem() != null)
         {
-            Item item = playerIn.getCurrentEquippedItem().getItem();
+            Item item = BibirClient.INSTANCE.getHotbar().getItem().getItem();
 
             if (item == Items.flint_and_steel || item == Items.fire_charge)
             {
@@ -99,11 +100,11 @@ public class BlockTNT extends Block
 
                 if (item == Items.flint_and_steel)
                 {
-                    playerIn.getCurrentEquippedItem().damageItem(1, playerIn);
+                    BibirClient.INSTANCE.getHotbar().getItem().damageItem(1, playerIn);
                 }
                 else if (!playerIn.capabilities.isCreativeMode)
                 {
-                    --playerIn.getCurrentEquippedItem().stackSize;
+                    --BibirClient.INSTANCE.getHotbar().getItem().stackSize;
                 }
 
                 return true;

@@ -1,6 +1,8 @@
 package net.minecraft.entity.item;
 
 import java.util.List;
+
+import net.bibirclient.BibirClient;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -379,7 +381,7 @@ public class EntityArmorStand extends EntityLivingBase
         else if (!this.worldObj.isRemote && !player.isSpectator())
         {
             int i = 0;
-            ItemStack itemstack = player.getCurrentEquippedItem();
+            ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
             boolean flag = itemstack != null;
 
             if (flag && itemstack.getItem() instanceof ItemArmor)

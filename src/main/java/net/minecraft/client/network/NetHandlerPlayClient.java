@@ -1877,7 +1877,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
         }
         else if ("MC|BOpen".equals(packetIn.getChannelName()))
         {
-            ItemStack itemstack = this.gameController.thePlayer.getCurrentEquippedItem();
+            ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
 
             if (itemstack != null && itemstack.getItem() == Items.written_book)
             {

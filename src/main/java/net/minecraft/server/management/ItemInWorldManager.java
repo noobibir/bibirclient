@@ -1,5 +1,6 @@
 package net.minecraft.server.management;
 
+import net.bibirclient.BibirClient;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockChest;
 import net.minecraft.block.material.Material;
@@ -173,7 +174,7 @@ public class ItemInWorldManager
 
                 if (!this.thisPlayerMP.isAllowEdit())
                 {
-                    ItemStack itemstack = this.thisPlayerMP.getCurrentEquippedItem();
+                    ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
 
                     if (itemstack == null)
                     {
@@ -293,7 +294,7 @@ public class ItemInWorldManager
 
                 if (!this.thisPlayerMP.isAllowEdit())
                 {
-                    ItemStack itemstack = this.thisPlayerMP.getCurrentEquippedItem();
+                    ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
 
                     if (itemstack == null)
                     {
@@ -316,7 +317,7 @@ public class ItemInWorldManager
             }
             else
             {
-                ItemStack itemstack1 = this.thisPlayerMP.getCurrentEquippedItem();
+                ItemStack itemstack1 = BibirClient.INSTANCE.getHotbar().getItem();
                 boolean flag = this.thisPlayerMP.canHarvestBlock(iblockstate.getBlock());
 
                 if (itemstack1 != null)

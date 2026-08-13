@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+
+import net.bibirclient.BibirClient;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyEnum;
@@ -170,7 +172,7 @@ public class BlockDoublePlant extends BlockBush implements IGrowable
 
     public void harvestBlock(World worldIn, EntityPlayer player, BlockPos pos, IBlockState state, TileEntity te)
     {
-        if (worldIn.isRemote || player.getCurrentEquippedItem() == null || player.getCurrentEquippedItem().getItem() != Items.shears || state.getValue(HALF) != BlockDoublePlant.EnumBlockHalf.LOWER || !this.onHarvest(worldIn, pos, state, player))
+        if (worldIn.isRemote || BibirClient.INSTANCE.getHotbar().getItem() == null || BibirClient.INSTANCE.getHotbar().getItem().getItem() != Items.shears || state.getValue(HALF) != BlockDoublePlant.EnumBlockHalf.LOWER || !this.onHarvest(worldIn, pos, state, player))
         {
             super.harvestBlock(worldIn, player, pos, state, te);
         }
@@ -193,7 +195,7 @@ public class BlockDoublePlant extends BlockBush implements IGrowable
                     }
                     else if (!worldIn.isRemote)
                     {
-                        if (player.getCurrentEquippedItem() != null && player.getCurrentEquippedItem().getItem() == Items.shears)
+                        if (BibirClient.INSTANCE.getHotbar().getItem() != null && BibirClient.INSTANCE.getHotbar().getItem().getItem() == Items.shears)
                         {
                             this.onHarvest(worldIn, pos, iblockstate, player);
                             worldIn.setBlockToAir(pos.down());

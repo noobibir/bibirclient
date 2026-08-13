@@ -38,7 +38,7 @@ public class Hotbar implements Subscriber {
 
     public ItemStack getItem() {
         if (serverSlot == -1) {
-            return mc.thePlayer.getHeldItem();
+            return mc.thePlayer.inventory.mainInventory[mc.thePlayer.inventory.currentItem];
         } else {
             return mc.thePlayer.inventory.getStackInSlot(serverSlot);
         }

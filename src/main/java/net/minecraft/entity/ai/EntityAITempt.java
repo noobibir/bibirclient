@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai;
 
+import net.bibirclient.BibirClient;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -80,7 +81,7 @@ public class EntityAITempt extends EntityAIBase
             }
             else
             {
-                ItemStack itemstack = this.temptingPlayer.getCurrentEquippedItem();
+                ItemStack itemstack = BibirClient.INSTANCE.getHotbar().getItem();
                 return itemstack == null ? false : itemstack.getItem() == this.temptItem;
             }
         }

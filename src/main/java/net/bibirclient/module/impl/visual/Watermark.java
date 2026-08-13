@@ -50,7 +50,7 @@ public class Watermark extends Module {
     }
 
     @Subscribe
-    private final Listener<Event2D> event2DListener = new Listener<>((e) -> {
+    public void on2D (Event2D e) {
         String mode = get("mode", ChoiceSetting.class).getValue();
         float scale = get("scale", FloatSetting.class).getValue();
         int posX = get("posX", IntSetting.class).getValue();
@@ -61,25 +61,29 @@ public class Watermark extends Module {
             case "bivir":
                 mc.getTextureManager().bindTexture(bivirImage);
                 GlStateManager.color(1, 1, 1, 1);
-                Gui.drawModalRectWithCustomSizedTexture(posX, posY, 0, 0, 128, 128, 128, 128);
+                Gui.drawModalRectWithCustomSizedTexture(
+                        (int) (posX / scale), (int) (posY / scale),
+                        0, 0, 128, 128, 128, 128);
                 break;
             case "kingivir":
                 mc.getTextureManager().bindTexture(kingivirImage);
                 GlStateManager.color(1, 1, 1, 1);
-                Gui.drawModalRectWithCustomSizedTexture(posX, posY, 0, 0, 128, 128, 128, 128);
+                Gui.drawModalRectWithCustomSizedTexture(
+                        (int) (posX / scale), (int) (posY / scale),
+                        0, 0, 128, 128, 128, 128);
                 break;
             case "text":
-                font.drawString("BIBIR", posX, posY, get("color", ColorSetting.class).getColor());
+                font.drawString("BIBIR", posX / scale, posY / scale, get("color", ColorSetting.class).getColor());
                 break;
         }
         GlStateManager.popMatrix();
-    });
+    }
 
     @Subscribe
-    private final Listener<EventWindowResize> eventWindowResizeListener = new Listener<>((e) -> {
+    public void onWindowResize(EventWindowResize e) {
         int oldValueX = ((IntSetting) settings.get().get("posX")).getValue();
         int oldValueY = ((IntSetting) settings.get().get("posY")).getValue();
         settings.addSetting("posX", new IntSetting("position x", oldValueX, 0, e.getNewWidth()));
         settings.addSetting("posY", new IntSetting("position y", oldValueY, 0, e.getNewHeight()));
-    });
+    }
 }

@@ -25,6 +25,7 @@ public class Render2d {
         float g = (float)(color >> 8 & 255) / 255.0F;
         float b = (float)(color & 255) / 255.0F;
 
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL14.glBlendFuncSeparate(770, 771, 1, 0);
@@ -37,6 +38,7 @@ public class Render2d {
         GL11.glEnd();
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_BLEND);
+        GL11.glPopAttrib();
     }
 
     public static void rect2(float left, float top, float width, float height, int color) {

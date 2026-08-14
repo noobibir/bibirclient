@@ -50,9 +50,7 @@ import de.florianmichael.vialoadingbase.ViaLoadingBase;
 import de.florianmichael.viamcp.ViaMCP;
 import me.zero.alpine.event.EventPhase;
 import net.bibirclient.BibirVariables;
-import net.bibirclient.event.impl.EventInv;
-import net.bibirclient.event.impl.EventWindowResize;
-import net.bibirclient.event.impl.EventWorldLoad;
+import net.bibirclient.event.impl.*;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.audio.MusicTicker;
@@ -187,7 +185,6 @@ import net.minecraft.world.storage.ISaveFormat;
 import net.minecraft.world.storage.ISaveHandler;
 import net.minecraft.world.storage.WorldInfo;
 import net.bibirclient.BibirClient;
-import net.bibirclient.event.impl.EventKey;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -1721,6 +1718,8 @@ public class Minecraft implements IThreadListener, IPlayerUsage
      */
     public void runTick() throws IOException
     {
+        BibirClient.BUS.post(new EventGlobalTick(EventPhase.PRE));
+
         if (this.rightClickDelayTimer > 0)
         {
             --this.rightClickDelayTimer;
@@ -2253,6 +2252,8 @@ public class Minecraft implements IThreadListener, IPlayerUsage
 
         this.mcProfiler.endSection();
         this.systemTime = getSystemTime();
+
+        BibirClient.BUS.post(new EventGlobalTick(EventPhase.POST));
 
         if (ViaLoadingBase.getInstance().getTargetVersion().newerThanOrEqualTo(ProtocolVersion.v1_21_2)) {
             Set<UserConnection> connections = Via.getManager().getConnectionManager().getConnections();

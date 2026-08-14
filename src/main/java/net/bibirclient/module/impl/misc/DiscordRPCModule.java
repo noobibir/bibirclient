@@ -6,6 +6,7 @@ import net.arikia.dev.drpc.DiscordEventHandlers;
 import net.arikia.dev.drpc.DiscordRPC;
 import net.arikia.dev.drpc.DiscordRichPresence;
 import net.bibirclient.BibirClient;
+import net.bibirclient.event.impl.EventGlobalTick;
 import net.bibirclient.event.impl.EventTick;
 import net.bibirclient.module.Category;
 import net.bibirclient.module.Module;
@@ -37,7 +38,7 @@ public class DiscordRPCModule extends Module {
     }
 
     @Subscribe
-    public void onTick(EventTick e) {
+    public void onGlobalTick(EventGlobalTick e) {
         if (e.getPhase() != EventPhase.PRE) return;
         ticks++;
         if (ticks > 100) {

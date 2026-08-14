@@ -227,6 +227,7 @@ public class KillAura extends Module {
                 ItemStack itemStack = BibirClient.INSTANCE.getHotbar().getItem();
                 if (autoblock.isInteract() &&
                         !mc.thePlayer.isUsingItem() &&
+                        MathUtil.getDistanceToEntity(mc.thePlayer, target) < autoblock.getBlockRange() &&
                         Math.random() < autoblock.getBlockChance() &&
                         itemStack != null &&
                         itemStack.getItem() instanceof ItemSword) {

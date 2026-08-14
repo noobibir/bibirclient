@@ -96,7 +96,7 @@ public class ChoiceSetting extends Setting {
                     posY + font.getHeight(),
                     1,
                     font.getHeight() * pValues.length,
-                    getColor1()
+                    getColor2()
             );
             for (int i = 0; i < pValues.length; i++) {
                 String pValue = pValues[i];

@@ -16,7 +16,8 @@ import net.bibirclient.moduleSettings.settings.impl.basic.ChoiceSetting;
 public class AntiBot extends Module {
     public AntiBot() {
         settings.addSetting("mode", new ChoiceSetting("mode", new String[] {
-                "armor"
+                "armor",
+                "team"
         }, "armor"));
     }
 
@@ -30,7 +31,9 @@ public class AntiBot extends Module {
         }
         EntityPlayer ep = (EntityPlayer) entity;
         String mode = ((ChoiceSetting) settings.get().get("mode")).getValue();
-        if (mode.equals("armor")) {
+        if (mode.equals("team")) {
+            return ep.getTeam().getRegisteredName().toLowerCase().contains("npc");
+        }else if (mode.equals("armor")) {
             ItemStack armor1 = ep.getCurrentArmor(0);
             ItemStack armor2 = ep.getCurrentArmor(0);
             ItemStack armor3 = ep.getCurrentArmor(0);

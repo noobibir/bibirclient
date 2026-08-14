@@ -32,6 +32,7 @@ public class AntiBot extends Module {
         EntityPlayer ep = (EntityPlayer) entity;
         String mode = ((ChoiceSetting) settings.get().get("mode")).getValue();
         if (mode.equals("team")) {
+            if (ep.getTeam() == null) return false;
             return ep.getTeam().getRegisteredName().toLowerCase().contains("npc");
         }else if (mode.equals("armor")) {
             ItemStack armor1 = ep.getCurrentArmor(0);

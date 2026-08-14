@@ -36,9 +36,9 @@ public class AntiBot extends Module {
             return ep.getTeam().getRegisteredName().toLowerCase().contains("npc");
         }else if (mode.equals("armor")) {
             ItemStack armor1 = ep.getCurrentArmor(0);
-            ItemStack armor2 = ep.getCurrentArmor(0);
-            ItemStack armor3 = ep.getCurrentArmor(0);
-            ItemStack armor4 = ep.getCurrentArmor(0);
+            ItemStack armor2 = ep.getCurrentArmor(1);
+            ItemStack armor3 = ep.getCurrentArmor(2);
+            ItemStack armor4 = ep.getCurrentArmor(3);
 
             return armor1 == null &&
                     armor2 == null &&

@@ -23,6 +23,9 @@ import net.bibirclient.util.rotUtil.RotationManager;
 import net.minecraft.client.gui.GuiMainMenu;
 import org.lwjgl.opengl.Display;
 
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
 import java.io.File;
 import java.io.IOException;
 
@@ -86,8 +89,23 @@ public enum BibirClient implements Subscriber {
         moduleManager.loadBinds(bindsFile);
         BivirManager.load(bivirFile);
         MC.displayGuiScreen(new GuiMainMenu());
+        playSound();
 
         timeStarted = System.currentTimeMillis();
+    }
+
+    private void playSound() {
+        new Thread(() -> {
+            try {
+                Clip clip = AudioSystem.getClip();
+                AudioInputStream inputStream = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/assets/minecraft/bibirclient/welcome_to_bibir.wav"));
+                clip.open(inputStream);
+                clip.start();
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
     }
 
     public Minecraft getMC() {return MC;}

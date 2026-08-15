@@ -97,6 +97,7 @@ public class ReverseYaw extends ScaffoldMode {
                 .add("rot45", new BooleanSetting("yaw mod 45", false))
                 .add("noRot", new BooleanSetting("no rotation", false))
                 .add("rotation", new RotationSetting("rotations"))
+                .add("swapSlotOnPlace", new BooleanSetting("swap slot on place", false))
                 .add("sneak", new CategorySetting("sneak", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
                         .add("enabled", new BooleanSetting("enabled", false))
                         .add("blocks", new IntRangeSetting("sneak blocks", 0, 0, 0, 10))
@@ -166,10 +167,13 @@ public class ReverseYaw extends ScaffoldMode {
                 sneak = false;
             }
 
-            boolean canScaffold = selectBlock();
-            if (!canScaffold) {
-                BibirClient.INSTANCE.getHotbar().unsetSlot();
-                return;
+            boolean swapSlotOnPlace = ((BooleanSetting) settings.get().get("swapSlotOnPlace")).getValue();
+            if (!swapSlotOnPlace) {
+                boolean canScaffold = selectBlock();
+                if (!canScaffold) {
+                    BibirClient.INSTANCE.getHotbar().unsetSlot();
+                    return;
+                }
             }
 
             blockUnderPlayerPos = getBlockUnderPlayer();
@@ -225,6 +229,7 @@ public class ReverseYaw extends ScaffoldMode {
                         if (ray == null) return;
 
                         boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
+                        if (swapSlotOnPlace) selectBlock();
                         if (mc.playerController.onPlayerRightClick(
                                 mc.thePlayer,
                                 mc.theWorld,
@@ -245,6 +250,7 @@ public class ReverseYaw extends ScaffoldMode {
                             }
                             blocksPlaced++;
                         }
+                        if (swapSlotOnPlace) BibirClient.INSTANCE.getHotbar().unsetSlot();
                     }
                 } else {
                     rotate(rotyaw, rotAim.getB());
@@ -280,8 +286,10 @@ public class ReverseYaw extends ScaffoldMode {
             return;
         }
 
+        boolean swapSlotOnPlace = ((BooleanSetting) settings.get().get("swapSlotOnPlace")).getValue();
         boolean noRotate = ((BooleanSetting) settings.get().get("noRot")).getValue();
         if (!noRotate) {
+            if (swapSlotOnPlace) selectBlock();
             if (mc.theWorld.getBlockState(ray.getBlockPos().offset(ray.sideHit)).getBlock() == Blocks.air) {
                 if (mc.playerController.onPlayerRightClick(
                         mc.thePlayer,
@@ -305,6 +313,7 @@ public class ReverseYaw extends ScaffoldMode {
                     blocksPlaced++;
                 }
             }
+            if (swapSlotOnPlace) BibirClient.INSTANCE.getHotbar().unsetSlot();
         }
     });
 

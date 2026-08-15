@@ -123,8 +123,8 @@ public class ReverseYaw extends ScaffoldMode {
         if (rot != null) {
             rotManager.removeRot(rot.id);
             rot = null;
-            BibirClient.INSTANCE.getHotbar().unsetSlot();
         }
+        BibirClient.INSTANCE.getHotbar().unsetSlot();
     }
 
     private MovingObjectPosition doBlockRaycast(float yaw, float pitch) {

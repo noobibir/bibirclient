@@ -95,6 +95,7 @@ public class ReverseYaw extends ScaffoldMode {
                 .add("swing", new MultiChoiceSetting("swing",
                         new String[] {"client", "server"}, new boolean[] {false, true}))
                 .add("rot45", new BooleanSetting("yaw mod 45", false))
+                .add("noRot", new BooleanSetting("no rotation", false))
                 .add("rotation", new RotationSetting("rotations"))
                 .add("sneak", new CategorySetting("sneak", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
                         .add("enabled", new BooleanSetting("enabled", false))
@@ -217,7 +218,37 @@ public class ReverseYaw extends ScaffoldMode {
                     rotyaw = (int) (rotyaw / 45) * 45;
                     rotyaw -= 180;
                 }
-                rotate(rotyaw, rotAim.getB());
+                boolean noRotate = ((BooleanSetting) settings.get().get("noRot")).getValue();
+                if (noRotate) {
+                    if (aim != null) {
+                        MovingObjectPosition ray = doBlockRaycast(rotyaw, rotAim.getB());
+                        if (ray == null) return;
+
+                        boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
+                        if (mc.playerController.onPlayerRightClick(
+                                mc.thePlayer,
+                                mc.theWorld,
+                                BibirClient.INSTANCE.getHotbar().getItem(),
+                                ray.getBlockPos(),
+                                ray.sideHit,
+                                ray.hitVec)
+                        ) {
+                            if (swing[0]) {
+                                ((EntityLivingBase) mc.thePlayer).swingItem();
+                            }
+                            if (swing[1]) {
+                                mc.thePlayer.sendQueue.addToSendQueue(new C0APacketAnimation());
+                            }
+                            ItemStack item = BibirClient.INSTANCE.getHotbar().getItem();
+                            if (item != null && item.stackSize <= 0) {
+                                mc.thePlayer.inventory.setInventorySlotContents(BibirClient.INSTANCE.getHotbar().getSlot(), null);
+                            }
+                            blocksPlaced++;
+                        }
+                    }
+                } else {
+                    rotate(rotyaw, rotAim.getB());
+                }
             }
         }
         else if (e.getPhase() == EventPhase.ON) {
@@ -249,28 +280,30 @@ public class ReverseYaw extends ScaffoldMode {
             return;
         }
 
-        if (mc.theWorld.getBlockState(ray.getBlockPos().offset(ray.sideHit)).getBlock() == Blocks.air) {
-            if (mc.playerController.onPlayerRightClick(
-                    mc.thePlayer,
-                    mc.theWorld,
-                    BibirClient.INSTANCE.getHotbar().getItem(),
-                    ray.getBlockPos(),
-                    ray.sideHit,
-                    ray.hitVec)
-            ) {
-                boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
-
-                if (swing[0]) {
-                    ((EntityLivingBase) mc.thePlayer).swingItem();
+        boolean noRotate = ((BooleanSetting) settings.get().get("noRot")).getValue();
+        if (!noRotate) {
+            if (mc.theWorld.getBlockState(ray.getBlockPos().offset(ray.sideHit)).getBlock() == Blocks.air) {
+                if (mc.playerController.onPlayerRightClick(
+                        mc.thePlayer,
+                        mc.theWorld,
+                        BibirClient.INSTANCE.getHotbar().getItem(),
+                        ray.getBlockPos(),
+                        ray.sideHit,
+                        ray.hitVec)
+                ) {
+                    boolean[] swing = ((MultiChoiceSetting) settings.get().get("swing")).getValue();
+                    if (swing[0]) {
+                        ((EntityLivingBase) mc.thePlayer).swingItem();
+                    }
+                    if (swing[1]) {
+                        mc.thePlayer.sendQueue.addToSendQueue(new C0APacketAnimation());
+                    }
+                    ItemStack item = BibirClient.INSTANCE.getHotbar().getItem();
+                    if (item != null && item.stackSize <= 0) {
+                        mc.thePlayer.inventory.setInventorySlotContents(BibirClient.INSTANCE.getHotbar().getSlot(), null);
+                    }
+                    blocksPlaced++;
                 }
-                if (swing[1]) {
-                    mc.thePlayer.sendQueue.addToSendQueue(new C0APacketAnimation());
-                }
-                ItemStack item = BibirClient.INSTANCE.getHotbar().getItem();
-                if (item != null && item.stackSize <= 0) {
-                    mc.thePlayer.inventory.setInventorySlotContents(BibirClient.INSTANCE.getHotbar().getSlot(), null);
-                }
-                blocksPlaced++;
             }
         }
     });

@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.Map.Entry;
+
+import net.bibirclient.event.impl.EventPacketProcessed;
 import net.minecraft.block.Block;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
@@ -833,6 +835,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
         // packet may get modified when handled
         packet = event.getPacket();
         this.netManager.sendPacket(packet);
+
+        final EventPacketProcessed event1 = new EventPacketProcessed(packet);
+        event.setEventFlow(EventFlow.OUTBOUND);
+        BibirClient.BUS.post(event1);
     }
 
     public void handleCollectItem(S0DPacketCollectItem packetIn)

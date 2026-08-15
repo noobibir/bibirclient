@@ -41,6 +41,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.crypto.SecretKey;
 
 import lombok.SneakyThrows;
+import net.bibirclient.event.impl.EventPacketProcessed;
 import net.bibirclient.socks5.Socks5Globals;
 import net.bibirclient.socks5.Socks5Handler;
 import net.bibirclient.socks5.Socks5Interceptor;
@@ -182,6 +183,10 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
 
                 packet = event.getPacket();
                 packet.processPacket(this.packetListener);
+
+                final EventPacketProcessed event1 = new EventPacketProcessed(packet);
+                event.setEventFlow(EventFlow.INBOUND);
+                BibirClient.BUS.post(event1);
             }
             catch (ThreadQuickExitException var4)
             {

@@ -39,6 +39,7 @@ public class ReverseYaw extends ScaffoldMode {
     private boolean sneak = false;
     private Pair<Float, Float> prevRot;
     private int sneakTicksLeft = 0;
+    private float blockYAim;
 
     Block[] deniedBlocks = {
             Blocks.air,
@@ -97,6 +98,7 @@ public class ReverseYaw extends ScaffoldMode {
                 .add("rot45", new BooleanSetting("yaw mod 45", false))
                 .add("noRot", new BooleanSetting("no rotation", false))
                 .add("rotation", new RotationSetting("rotations"))
+                .add("randomY", new FloatRangeSetting("random y aim point", 0.5f, 0.5f, 0, 1))
                 .add("swapSlotOnPlace", new BooleanSetting("swap slot on place", false))
                 .add("sneak", new CategorySetting("sneak", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
                         .add("enabled", new BooleanSetting("enabled", false))
@@ -115,6 +117,7 @@ public class ReverseYaw extends ScaffoldMode {
     public void enable() {
         super.enable();
         rotManager = scaff.getRotManager();
+        blockYAim = ((FloatRangeSetting) settings.get().get("randomY")).getRandomBetween();
     }
 
     @Override
@@ -186,7 +189,7 @@ public class ReverseYaw extends ScaffoldMode {
             aim = getLookIntersection(lookDir, blockUnderPlayerPos);
 
             if (aim == null || aim.getBlockPos().getY() != blockUnderPlayerPos.getY()) {
-                aim = Clutch.getClosestBlock(blockUnderPlayerPos);
+                aim = Clutch.getClosestBlock(blockUnderPlayerPos, blockYAim);
             }
             if (aim == null) {
                 return;
@@ -412,61 +415,61 @@ public class ReverseYaw extends ScaffoldMode {
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.NORTH));
         if (is0.doIntersect() && blockPos != null) {
             // z--
-            return new BlockAim(new Vec3(is0.getPointX(), blockPos.getY() + 0.5f, is0.getPointY()), blockPos, EnumFacing.SOUTH);
+            return new BlockAim(new Vec3(is0.getPointX(), blockPos.getY() + blockYAim, is0.getPointY()), blockPos, EnumFacing.SOUTH);
         }
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.WEST));
         if (is1.doIntersect() && blockPos != null) {
             // x--
-            return new BlockAim(new Vec3(is1.getPointX(), blockPos.getY() + 0.5f, is1.getPointY()), blockPos, EnumFacing.EAST);
+            return new BlockAim(new Vec3(is1.getPointX(), blockPos.getY() + blockYAim, is1.getPointY()), blockPos, EnumFacing.EAST);
         }
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.SOUTH));
         if (is2.doIntersect() && blockPos != null) {
             // z++
-            return new BlockAim(new Vec3(is2.getPointX(), blockPos.getY() + 0.5f, is2.getPointY()), blockPos, EnumFacing.NORTH);
+            return new BlockAim(new Vec3(is2.getPointX(), blockPos.getY() + blockYAim, is2.getPointY()), blockPos, EnumFacing.NORTH);
         }
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.EAST));
         if (is3.doIntersect() && blockPos != null) {
             // x ++
-            return new BlockAim(new Vec3(is3.getPointX(), blockPos.getY() + 0.5f, is3.getPointY()), blockPos, EnumFacing.WEST);
+            return new BlockAim(new Vec3(is3.getPointX(), blockPos.getY() + blockYAim, is3.getPointY()), blockPos, EnumFacing.WEST);
         }
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.NORTH).offset(EnumFacing.WEST));
         if ((is4.doIntersect() || is5.doIntersect()) && blockPos != null) {
             // x--, z--
             if (is4.doIntersect()) {
-                return new BlockAim(new Vec3(is4.getPointX(), blockPos.getY() + 0.5f, is4.getPointY()), blockPos, EnumFacing.SOUTH);
+                return new BlockAim(new Vec3(is4.getPointX(), blockPos.getY() + blockYAim, is4.getPointY()), blockPos, EnumFacing.SOUTH);
             }
             if (is5.doIntersect()) {
-                return new BlockAim(new Vec3(is5.getPointX(), blockPos.getY() + 0.5f, is5.getPointY()), blockPos, EnumFacing.EAST);
+                return new BlockAim(new Vec3(is5.getPointX(), blockPos.getY() + blockYAim, is5.getPointY()), blockPos, EnumFacing.EAST);
             }
         }
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.NORTH).offset(EnumFacing.EAST));
         if ((is6.doIntersect() || is7.doIntersect()) && blockPos != null) {
             // x++, z--
             if (is6.doIntersect()) {
-                return new BlockAim(new Vec3(is6.getPointX(), blockPos.getY() + 0.5f, is6.getPointY()), blockPos, EnumFacing.SOUTH);
+                return new BlockAim(new Vec3(is6.getPointX(), blockPos.getY() + blockYAim, is6.getPointY()), blockPos, EnumFacing.SOUTH);
             }
             if (is7.doIntersect()) {
-                return new BlockAim(new Vec3(is7.getPointX(), blockPos.getY() + 0.5f, is7.getPointY()), blockPos, EnumFacing.WEST);
+                return new BlockAim(new Vec3(is7.getPointX(), blockPos.getY() + blockYAim, is7.getPointY()), blockPos, EnumFacing.WEST);
             }
         }
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.SOUTH).offset(EnumFacing.WEST));
         if ((is8.doIntersect() || is9.doIntersect()) && blockPos != null) {
             // x--, z++
             if (is8.doIntersect()) {
-                return new BlockAim(new Vec3(is8.getPointX(), blockPos.getY() + 0.5f, is8.getPointY()), blockPos, EnumFacing.EAST);
+                return new BlockAim(new Vec3(is8.getPointX(), blockPos.getY() + blockYAim, is8.getPointY()), blockPos, EnumFacing.EAST);
             }
             if (is9.doIntersect()) {
-                return new BlockAim(new Vec3(is9.getPointX(), blockPos.getY() + 0.5f, is9.getPointY()), blockPos, EnumFacing.NORTH);
+                return new BlockAim(new Vec3(is9.getPointX(), blockPos.getY() + blockYAim, is9.getPointY()), blockPos, EnumFacing.NORTH);
             }
         }
         blockPos = getBlockInCol(blockUnderPlayerPos.offset(EnumFacing.SOUTH).offset(EnumFacing.EAST));
         if ((is10.doIntersect() || is11.doIntersect()) && blockPos != null) {
             // x++, z++
             if (is10.doIntersect()) {
-                return new BlockAim(new Vec3(is10.getPointX(), blockPos.getY() + 0.5f, is10.getPointY()), blockPos, EnumFacing.NORTH);
+                return new BlockAim(new Vec3(is10.getPointX(), blockPos.getY() + blockYAim, is10.getPointY()), blockPos, EnumFacing.NORTH);
             }
             if (is11.doIntersect()) {
-                return new BlockAim(new Vec3(is11.getPointX(), blockPos.getY() + 0.5f, is11.getPointY()), blockPos, EnumFacing.WEST);
+                return new BlockAim(new Vec3(is11.getPointX(), blockPos.getY() + blockYAim, is11.getPointY()), blockPos, EnumFacing.WEST);
             }
         }
         return null;

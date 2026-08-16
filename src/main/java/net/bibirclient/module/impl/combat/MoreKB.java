@@ -32,12 +32,12 @@ public class MoreKB extends Module {
     public MoreKB() {
         settings.addSetting("mode", new ChoiceSetting("mode", new String[] {"legit", "packet"}, "legit"));
 
-        settings.addSetting("stopTicks", new IntRangeSetting("stop ticks", 1, 2, 1, 5));
+        settings.addSetting("stopTicks", new IntRangeSetting("stop ticks", 1, 2, 0, 5));
         settings.addSetting("restartTicks", new IntRangeSetting("restart ticks", 1, 1, 1, 5));
         settings.addSetting("hurtTime", new IntRangeSetting("hurt time", 0, 10, 0, 10));
         settings.addSetting("onlyKA", new BooleanSetting("only killaura target", false));
 
-        settings.addSetting("packetTicks", new IntSetting("ticks until packet", 1, 1, 5));
+        settings.addSetting("packetTicks", new IntSetting("ticks until packet", 1, 0, 5));
     }
 
     private void updateSettings() {
@@ -46,6 +46,7 @@ public class MoreKB extends Module {
         settings.get().get("restartTicks").isVisible = legit;
         settings.get().get("hurtTime").isVisible = legit;
         settings.get().get("onlyKA").isVisible = legit;
+        settings.get().get("packetTicks").isVisible = !legit;
     }
 
     private boolean isHurtTimeInRange(int ht) {
@@ -78,8 +79,8 @@ public class MoreKB extends Module {
             EntityLivingBase entity = (EntityLivingBase) e;
             if (!isHurtTimeInRange(entity.hurtTime)) return;
 
-            if (stopTicks != -1) return;
-            if (restartTicks != -1) {
+            if (stopTicks != -999) return;
+            if (restartTicks != -999) {
                 if (restartTicks == 0) {
                     restartTicks = 1;
                 }
@@ -90,7 +91,7 @@ public class MoreKB extends Module {
             restartTicks = get("restartTicks", IntRangeSetting.class).getRandomBetween() + stopTicks;
         }
         if (mode.equals("packet")) {
-            if (packetTicks != -1) return;
+            if (packetTicks != -999) return;
             packetTicks = get("packetTicks", IntSetting.class).getValue();
         }
     }
@@ -98,19 +99,19 @@ public class MoreKB extends Module {
     @Subscribe
     public void onTick(EventTick e) {
         if (e.isCancelled() || e.getPhase() != EventPhase.PRE) return;
+        if (stopTicks == 0) {
+            stopSprint();
+            stopTicks = -999;
+        }
         if (stopTicks > 0) {
             stopTicks --;
-            if (stopTicks == 0) {
-                stopSprint();
-                stopTicks = -1;
-            }
+        }
+        if (restartTicks == 0) {
+            startSprint();
+            restartTicks = -999;
         }
         if (restartTicks > 0) {
             restartTicks --;
-            if (restartTicks == 0) {
-                startSprint();
-                restartTicks = -1;
-            }
         }
 
         if (packetTicks > 0) {
@@ -118,7 +119,7 @@ public class MoreKB extends Module {
             if (packetTicks == 0) {
                 mc.thePlayer.sendQueue.addToSendQueue(new C0BPacketEntityAction(mc.thePlayer, C0BPacketEntityAction.Action.STOP_SPRINTING));
                 mc.thePlayer.sendQueue.addToSendQueue(new C0BPacketEntityAction(mc.thePlayer, C0BPacketEntityAction.Action.START_SPRINTING));
-                packetTicks = -1;
+                packetTicks = -999;
             }
         }
     }

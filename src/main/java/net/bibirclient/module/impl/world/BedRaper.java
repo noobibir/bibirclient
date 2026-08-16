@@ -53,14 +53,16 @@ public class BedRaper extends Module {
     private void onUpdate(EventTick event) {
         BlockPos playerPos = mc.thePlayer.getPosition();
 
-        for (int x = -4; x <= 4; x++) {
-            for (int y = -4; y <= 4; y++) {
-                for (int z = -4; z <= 4; z++) {
-                    BlockPos pos = playerPos.add(x, y, z);
+        if (blockpos == null) {
+            for (int x = -4; x <= 4; x++) {
+                for (int y = -4; y <= 4; y++) {
+                    for (int z = -4; z <= 4; z++) {
+                        BlockPos pos = playerPos.add(x, y, z);
 
-                    if (mc.theWorld.getBlockState(pos).getBlock() == Blocks.bed) {
-                        blockpos = pos;
-                        break;
+                        if (mc.theWorld.getBlockState(pos).getBlock() == Blocks.bed) {
+                            blockpos = pos;
+                            break;
+                        }
                     }
                 }
             }

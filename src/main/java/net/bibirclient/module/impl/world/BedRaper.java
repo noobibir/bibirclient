@@ -8,6 +8,8 @@ import net.bibirclient.event.impl.EventTick;
 import net.bibirclient.module.Category;
 import net.bibirclient.module.Module;
 import net.bibirclient.module.ModuleInfo;
+import net.bibirclient.moduleSettings.settings.impl.basic.FloatSetting;
+import net.bibirclient.moduleSettings.settings.impl.complex.ESPSetting;
 import net.bibirclient.util.ChatUtil;
 import net.bibirclient.util.render.ESPRender;
 import net.minecraft.block.material.Material;
@@ -27,6 +29,12 @@ public class BedRaper extends Module {
     private boolean started = false;
     private BlockPos blockpos;
     private Vec3 oldPlayerPos;
+
+    public BedRaper() {
+        ESPSetting esp = new ESPSetting("esp");
+        ((FloatSetting) esp.get().get("boxSizeY")).setValue(1);
+        settings.addSetting("esp", esp);
+    }
 
     @Override
     public void onEnable() {
@@ -117,7 +125,12 @@ public class BedRaper extends Module {
     private void onRender3d(Event3D event) {
         if (blockpos == null) return;
         GlStateManager.disableDepth();
-        ESPRender.simpleBox(blockpos);
+        ESPSetting esp = get("esp", ESPSetting.class);
+        esp.renderESP(new Vec3(
+                blockpos.getX() + 0.5f,
+                blockpos.getY(),
+                blockpos.getZ() + 0.5f
+        ), event.getPartialTicks());
         GlStateManager.enableDepth();
     }
 }

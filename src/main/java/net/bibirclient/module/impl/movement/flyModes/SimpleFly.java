@@ -14,7 +14,7 @@ public class SimpleFly extends FlyMode {
         super(mc, flyModule);
 
         settings = new CategorySetting("fly mode settings", new MapBuilder.LinkedHashMapBuilder<String, Setting>()
-                .add("flySpeed", new FloatSetting("fly speed", 0.1f, 0.01f, 3))
+                .add("flySpeed", new FloatSetting("fly speed", 0.1f, 0.01f, 10))
                 .getMap());
     }
 
@@ -32,10 +32,6 @@ public class SimpleFly extends FlyMode {
 
     @Override
     public void tick() {
-        mc.thePlayer.motionX = 0;
-        mc.thePlayer.motionY = 0;
-        mc.thePlayer.motionZ = 0;
-
         float yaw = mc.thePlayer.rotationYaw;
         float speed = ((FloatSetting) settings.get().get("flySpeed")).getValue();
 
@@ -46,32 +42,31 @@ public class SimpleFly extends FlyMode {
         boolean up = mc.gameSettings.keyBindJump.isKeyDown();
         boolean down = mc.gameSettings.keyBindSneak.isKeyDown();
 
-        double oldX = mc.thePlayer.posX;
-        double oldZ = mc.thePlayer.posZ;
+        mc.thePlayer.motionX = 0;
+        mc.thePlayer.motionY = 0;
+        mc.thePlayer.motionZ = 0;
 
         if (left) {
-            oldX += Math.sin(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
-            oldZ += Math.cos(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = Math.sin(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = Math.cos(Math.toRadians(-yaw - 90) - (float)Math.PI) * speed;
         }
         if (right) {
-            oldX += Math.sin(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
-            oldZ += Math.cos(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = Math.sin(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = Math.cos(Math.toRadians(-yaw + 90) - (float)Math.PI) * speed;
         }
         if (forward) {
-            oldX -= Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
-            oldZ -= Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = -Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = -Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
         }
         if (backward) {
-            oldX += Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
-            oldZ += Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionX = Math.sin(Math.toRadians(-yaw) - (float)Math.PI) * speed;
+            mc.thePlayer.motionZ = Math.cos(Math.toRadians(-yaw) - (float)Math.PI) * speed;
         }
         if (up) {
-            playerY += speed;
+            mc.thePlayer.motionY = speed;
         }
         if (down) {
-            playerY -= speed;
+            mc.thePlayer.motionY = -speed;
         }
-
-        mc.thePlayer.setPosition(oldX, playerY, oldZ);
     }
 }
